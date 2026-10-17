@@ -1,0 +1,353 @@
+import bpy, bmesh, os
+from math import radians
+from mathutils import Matrix
+
+# ===== SIRF YE LINE BADLO (agar tumhara path alag ho) =====
+EXPORT_DIR = r"C:\Users\j\Documents\Subject-Zero\Assets\Art\Models"
+# ==========================================================
+
+os.makedirs(EXPORT_DIR, exist_ok=True)
+bpy.context.scene.unit_settings.system = 'METRIC'
+bpy.context.scene.unit_settings.scale_length = 1.0
+
+def get_material(name, color, emit=0.0):
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = color
+        if emit > 0:
+            bsdf.inputs["Emission Color"].default_value = color
+            bsdf.inputs["Emission Strength"].default_value = emit
+    return mat
+
+def bx(mi, x0, x1, y0, y1, z0, z1):
+    return ('box', mi, (x0, x1, y0, y1, z0, z1))
+
+def cyl(mi, cx, cy, cz, r, length, axis='Z'):
+    return ('cyl', mi, (cx, cy, cz, r, length, axis))
+
+def make_piece(name, parts, mats):
+    bm = bmesh.new()
+    for kind, mi, a in parts:
+        if kind == 'box':
+            x0, x1, y0, y1, z0, z1 = a
+            verts = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+            bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=verts)
+            bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), verts=verts)
+        else:
+            cx, cy, cz, r, length, axis = a
+            verts = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=16,
+                                          radius1=r, radius2=r, depth=length)["verts"]
+            if axis == 'X':
+                bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(radians(90), 3, 'Y'), verts=verts)
+            elif axis == 'Y':
+                bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(radians(-90), 3, 'X'), verts=verts)
+            bmesh.ops.translate(bm, vec=(cx, cy, cz), verts=verts)
+        for f in {f for v in verts for f in v.link_faces}:
+            f.material_index = mi
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    for m in mats:
+        obj.data.materials.append(m)
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(island_margin=0.02)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return obj
+
+pieces = []
+def add(name, parts, mats):
+    try:
+        pieces.append(make_piece(name, parts, mats))
+    except Exception as e:
+        print("FAILED:", name, e)
+        try:
+            bpy.ops.object.mode_set(mode='OBJECT')
+        except Exception:
+            pass
+
+# Materials (placeholder colours; real textures later)
+metal = get_material("M_Metal", (0.22, 0.28, 0.28, 1))
+wood = get_material("M_Wood", (0.18, 0.12, 0.08, 1))
+paper = get_material("M_Paper", (0.65, 0.62, 0.50, 1))
+blank = get_material("M_BlankSlot", (0.80, 0.78, 0.70, 1))
+plastic = get_material("M_Plastic", (0.12, 0.12, 0.12, 1))
+fabric = get_material("M_Fabric", (0.10, 0.12, 0.11, 1))
+glass = get_material("M_Glass", (0.02, 0.03, 0.03, 1))
+lamp_emit = get_material("M_LampEmissive", (0.9, 0.95, 1.0, 1), 3.0)
+amber_emit = get_material("M_AmberEmissive", (0.95, 0.55, 0.10, 1), 3.0)
+
+# ================= TIER 1: small props =================
+# REC key (0.07 long) and its tag (0.04 x 0.06)
+add("Prop_Key_Rec", [
+    bx(0, -0.035, 0.01, -0.003, 0.003, 0, 0.004),
+    bx(0, -0.035, -0.02, 0.003, 0.008, 0, 0.004),
+    cyl(0, 0.025, 0, 0.002, 0.01, 0.004)], [metal])
+add("Prop_Key_Tag", [bx(0, -0.02, 0.02, -0.03, 0.03, 0, 0.003)], [blank])
+
+# Chart clipboard 0.3 W x 0.4 H x 0.02 D, pivot = center of base
+add("Prop_Clipboard", [
+    bx(0, -0.15, 0.15, -0.01, 0.0, 0, 0.4),
+    bx(1, -0.13, 0.13, 0.0, 0.004, 0.02, 0.35),
+    bx(2, -0.04, 0.04, 0.0, 0.01, 0.35, 0.4)], [wood, blank, metal])
+
+# Folder 0.24 x 0.31 x 0.02, lying flat, with a tab
+add("Prop_Folder", [
+    bx(0, -0.12, 0.12, -0.155, 0.135, 0, 0.02),
+    bx(1, 0.04, 0.10, 0.135, 0.155, 0, 0.02)], [paper, blank])
+
+# Consent form: flat sheet 0.21 x 0.297
+add("Prop_ConsentForm", [bx(0, -0.105, 0.105, -0.1485, 0.1485, 0, 0.002)], [blank])
+
+# Ledger closed 0.3 x 0.22 x 0.04 and opened page (with torn notch)
+add("Prop_Ledger", [
+    bx(0, -0.15, 0.15, -0.11, 0.11, 0, 0.005),
+    bx(0, -0.15, 0.15, -0.11, 0.11, 0.035, 0.04),
+    bx(0, -0.15, -0.145, -0.11, 0.11, 0.005, 0.035),
+    bx(1, -0.145, 0.14, -0.10, 0.10, 0.005, 0.035)], [plastic, paper])
+add("Prop_LedgerPage", [
+    bx(0, -0.15, 0.15, -0.11, 0.07, 0, 0.002),
+    bx(0, -0.15, 0.05, 0.07, 0.09, 0, 0.002),
+    bx(0, -0.15, 0.15, 0.09, 0.11, 0, 0.002)], [blank])
+
+# Wall light switch 0.2 x 0.2 x 0.05 (wall piece: back = y 0, front = +Y)
+add("Prop_LightSwitch", [
+    bx(0, -0.1, 0.1, 0, 0.01, 0, 0.2),
+    bx(1, -0.015, 0.015, 0.01, 0.05, 0.08, 0.12)], [plastic, metal])
+
+# Desk phone 0.25 x 0.2 x 0.12 and a separate handset
+add("Prop_DeskPhone", [
+    bx(0, -0.125, 0.125, -0.1, 0.1, 0, 0.06),
+    bx(0, -0.125, -0.085, -0.1, 0.05, 0.06, 0.12),
+    bx(0, 0.085, 0.125, -0.1, 0.05, 0.06, 0.12)], [plastic])
+add("Prop_DeskPhone_Handset", [
+    bx(0, -0.105, 0.105, -0.025, 0.025, 0, 0.02),
+    bx(0, -0.105, -0.075, -0.025, 0.025, 0.02, 0.04),
+    bx(0, 0.075, 0.105, -0.025, 0.025, 0.02, 0.04)], [plastic])
+
+# Wall clock 0.35 dia x 0.05, hands are separate (pivot = rotation point)
+add("Prop_WallClock", [cyl(0, 0, 0.025, 0.175, 0.175, 0.05, 'Y')], [plastic])
+add("Prop_WallClock_HourHand", [bx(0, -0.006, 0.006, 0, 0.004, 0, 0.09)], [metal])
+add("Prop_WallClock_MinuteHand", [bx(0, -0.004, 0.004, 0, 0.004, 0, 0.13)], [metal])
+
+# Calendar 0.3 x 0.4 x 0.01 (wall piece)
+add("Prop_Calendar", [
+    bx(0, -0.15, 0.15, 0, 0.01, 0, 0.36),
+    bx(1, -0.15, 0.15, 0, 0.01, 0.36, 0.4)], [blank, metal])
+
+# Sign-in board 0.5 x 0.7 x 0.04 with a clipped sheet (wall piece)
+add("Prop_SignInBoard", [
+    bx(0, -0.25, 0.25, 0, 0.02, 0, 0.7),
+    bx(1, -0.2, 0.2, 0.02, 0.03, 0.05, 0.6),
+    bx(2, -0.06, 0.06, 0.02, 0.04, 0.6, 0.66)], [wood, blank, metal])
+
+# Door leaf with a small window (1.1 x 2.2 x 0.05, pivot = hinge, bottom)
+add("Door_Leaf_Window", [
+    bx(0, 0, 0.35, -0.025, 0.025, 0, 2.2),
+    bx(0, 0.75, 1.1, -0.025, 0.025, 0, 2.2),
+    bx(0, 0.35, 0.75, -0.025, 0.025, 0, 1.2),
+    bx(0, 0.35, 0.75, -0.025, 0.025, 1.8, 2.2)], [metal])
+add("Door_Leaf_Window_Glass", [bx(0, 0.35, 0.75, -0.005, 0.005, 1.2, 1.8)], [glass])
+
+# ================= TIER 2: medium props and furniture =================
+# Rules board 0.9 x 0.6 x 0.04 (wall piece)
+add("Prop_RulesBoard", [
+    bx(0, -0.45, 0.45, 0, 0.02, 0, 0.6),
+    bx(0, -0.45, 0.45, 0.02, 0.04, 0, 0.03),
+    bx(0, -0.45, 0.45, 0.02, 0.04, 0.57, 0.6),
+    bx(0, -0.45, -0.42, 0.02, 0.04, 0.03, 0.57),
+    bx(0, 0.42, 0.45, 0.02, 0.04, 0.03, 0.57),
+    bx(1, -0.42, 0.42, 0.02, 0.03, 0.03, 0.57)], [wood, blank])
+
+# Signs (wall plates with a blank text face)
+for nm, w, h in (("Sign_Records", 0.4, 0.12), ("Sign_WardCSecure", 0.5, 0.15),
+                 ("Sign_TreatmentWing", 0.5, 0.15), ("Sign_DoorNumber", 0.2, 0.1)):
+    add(nm, [bx(0, -w / 2, w / 2, 0, 0.005, 0, h),
+             bx(1, -w / 2 + 0.01, w / 2 - 0.01, 0.005, 0.01, 0.01, h - 0.01)], [metal, blank])
+
+# Padlock (0.06 wide) and chain (0.8 long, 16 links)
+add("Prop_Padlock", [
+    bx(0, -0.03, 0.03, -0.012, 0.012, 0, 0.04),
+    bx(0, -0.022, -0.014, -0.004, 0.004, 0.04, 0.07),
+    bx(0, 0.014, 0.022, -0.004, 0.004, 0.04, 0.07),
+    bx(0, -0.022, 0.022, -0.004, 0.004, 0.07, 0.078)], [metal])
+chain_parts = []
+for i in range(16):
+    x0 = -0.4 + i * 0.05
+    if i % 2 == 0:
+        chain_parts.append(bx(0, x0, x0 + 0.05, -0.01, 0.01, 0.0065, 0.0135))
+    else:
+        chain_parts.append(bx(0, x0, x0 + 0.05, -0.0035, 0.0035, 0, 0.02))
+add("Prop_Chain", chain_parts, [metal])
+
+# Desk lamp 0.2 x 0.2 x 0.3 with a separate emissive bulb material
+add("Prop_DeskLamp", [
+    cyl(0, 0, 0, 0.08, 0.02, 0.02),
+    cyl(0, 0, 0, 0.012, 0.2, 0.12),
+    cyl(0, 0, 0, 0.1, 0.08, 0.26),
+    cyl(1, 0, 0, 0.03, 0.03, 0.205)], [metal, lamp_emit])
+
+# Pipes: 0.1 diameter. Straight 2 m run, elbow, clamp
+add("Pipe_2m_Straight", [cyl(0, 0, 0, 0.05, 0.05, 2.0, 'X')], [metal])
+add("Pipe_Elbow", [
+    cyl(0, 0.05, 0, 0.05, 0.05, 0.2, 'X'),
+    cyl(0, 0, 0, 0.15, 0.05, 0.2, 'Z')], [metal])
+add("Pipe_Clamp", [
+    bx(0, -0.01, 0.01, -0.06, 0.06, 0, 0.01),
+    bx(0, -0.01, 0.01, -0.06, 0.06, 0.11, 0.12),
+    bx(0, -0.01, 0.01, -0.06, -0.05, 0.01, 0.11),
+    bx(0, -0.01, 0.01, 0.05, 0.06, 0.01, 0.11)], [metal])
+
+# Door hardware: handle 0.12, hinge 0.1, push plate 0.15 x 0.3
+add("Door_Handle", [
+    cyl(0, 0, 0.005, 0.015, 0.03, 0.01, 'Y'),
+    bx(0, 0, 0.12, 0.01, 0.04, 0.005, 0.025)], [metal])
+add("Door_Hinge", [bx(0, -0.015, 0.015, 0, 0.01, 0, 0.1)], [metal])
+add("Door_PushPlate", [bx(0, -0.075, 0.075, 0, 0.01, 0, 0.3)], [metal])
+
+# Chairs 0.5 x 0.5 x 0.9 (two styles)
+chair_w = [bx(0, -0.25, 0.25, -0.25, 0.25, 0.42, 0.46),
+           bx(0, -0.25, 0.25, 0.22, 0.25, 0.46, 0.9)]
+for sx in (-0.24, 0.20):
+    for sy in (-0.24, 0.20):
+        chair_w.append(bx(0, sx, sx + 0.04, sy, sy + 0.04, 0, 0.42))
+add("Prop_Chair_Waiting", chair_w, [wood])
+add("Prop_Chair_Office", [
+    bx(0, -0.25, 0.25, -0.25, 0.25, 0.45, 0.5),
+    bx(0, -0.22, 0.22, 0.2, 0.25, 0.5, 0.9),
+    cyl(1, 0, 0, 0.25, 0.025, 0.4),
+    bx(1, -0.25, 0.25, -0.02, 0.02, 0, 0.05),
+    bx(1, -0.02, 0.02, -0.25, 0.25, 0, 0.05)], [plastic, metal])
+
+# Waiting bench 1.8 W x 0.8 H x 0.5 D
+add("Prop_WaitingBench", [
+    bx(0, -0.9, 0.9, -0.25, 0.25, 0.42, 0.46),
+    bx(0, -0.9, 0.9, 0.22, 0.25, 0.46, 0.8),
+    bx(1, -0.9, -0.86, -0.25, 0.25, 0, 0.42),
+    bx(1, 0.86, 0.9, -0.25, 0.25, 0, 0.42)], [wood, metal])
+
+# Rolling tray 0.6 x 0.4 x 0.9
+add("Prop_RollingTray", [
+    bx(0, -0.3, 0.3, -0.2, 0.2, 0.85, 0.9),
+    bx(0, -0.3, 0.3, -0.2, 0.2, 0.2, 0.22),
+    bx(0, -0.3, -0.27, -0.2, -0.17, 0.08, 0.85),
+    bx(0, 0.27, 0.3, -0.2, -0.17, 0.08, 0.85),
+    bx(0, -0.3, -0.27, 0.17, 0.2, 0.08, 0.85),
+    bx(0, 0.27, 0.3, 0.17, 0.2, 0.08, 0.85),
+    bx(1, -0.3, -0.26, -0.2, -0.16, 0, 0.08),
+    bx(1, 0.26, 0.3, -0.2, -0.16, 0, 0.08),
+    bx(1, -0.3, -0.26, 0.16, 0.2, 0, 0.08),
+    bx(1, 0.26, 0.3, 0.16, 0.2, 0, 0.08)], [metal, plastic])
+
+# Dead care rig 0.6 x 0.6 x 1.6: IV stand, pump box, two hoses
+add("Prop_CareRig", [
+    bx(0, -0.3, 0.3, -0.04, 0.04, 0.03, 0.07),
+    bx(0, -0.04, 0.04, -0.3, 0.3, 0.03, 0.07),
+    bx(1, -0.3, -0.26, -0.04, 0.04, 0, 0.03),
+    bx(1, 0.26, 0.3, -0.04, 0.04, 0, 0.03),
+    bx(1, -0.04, 0.04, -0.3, -0.26, 0, 0.03),
+    bx(1, -0.04, 0.04, 0.26, 0.3, 0, 0.03),
+    cyl(0, 0, 0, 0.8, 0.015, 1.6),
+    bx(2, -0.15, 0.15, -0.12, 0.12, 0.9, 1.2),
+    bx(0, -0.25, 0.25, -0.02, 0.02, 1.56, 1.6),
+    bx(3, 0.2, 0.22, -0.01, 0.01, 0.45, 1.2),
+    bx(3, -0.22, -0.2, -0.01, 0.01, 0.45, 1.2)], [metal, plastic, wood, fabric])
+
+# Alcove desk 1.2 x 0.6 x 0.8 (drawers shut)
+add("Prop_AlcoveDesk", [
+    bx(0, -0.6, 0.6, -0.3, 0.3, 0.76, 0.8),
+    bx(0, -0.6, -0.56, -0.3, 0.3, 0, 0.76),
+    bx(0, -0.56, 0.2, 0.27, 0.3, 0.1, 0.76),
+    bx(0, 0.2, 0.6, -0.29, 0.27, 0, 0.76),
+    bx(1, 0.22, 0.58, -0.3, -0.29, 0.03, 0.25),
+    bx(1, 0.22, 0.58, -0.3, -0.29, 0.28, 0.5),
+    bx(1, 0.22, 0.58, -0.3, -0.29, 0.53, 0.73)], [wood, metal])
+
+# Hanging lamp 0.4 x 0.4 x 0.3 (pivot = center of base)
+add("Prop_HangingLamp", [
+    cyl(0, 0, 0, 0.2, 0.06, 0.12),
+    cyl(1, 0, 0, 0.04, 0.06, 0.1),
+    cyl(0, 0, 0, 0.01, 0.21, 0.18)][:1] + [
+    cyl(1, 0, 0, 0.0, 0.0, 0.0001)][:0] + [
+    cyl(0, 0, 0, 0.01, 0.21, 0.18)], [metal, lamp_emit])
+
+# Emergency lamp box 0.4 x 0.2 x 0.2 (wall piece, amber lens)
+add("Prop_EmergencyLampBox", [
+    bx(0, -0.2, 0.2, 0, 0.17, 0, 0.2),
+    bx(1, -0.12, 0.12, 0.17, 0.2, 0.04, 0.16)], [metal, amber_emit])
+
+# Key board 0.6 x 0.4 x 0.05 with 12 hooks and a blank label (wall piece)
+kb = [bx(0, -0.3, 0.3, 0, 0.03, 0, 0.4), bx(1, -0.25, 0.25, 0.03, 0.04, 0.02, 0.06)]
+for row in (0.14, 0.26):
+    for i in range(6):
+        kb.append(bx(2, -0.25 + i * 0.1 - 0.01, -0.25 + i * 0.1 + 0.01, 0.03, 0.05, row - 0.01, row + 0.01))
+add("Prop_KeyBoard", kb, [wood, blank, metal])
+
+# Key panel 1.5 x 1.0 x 0.1
+add("Prop_KeyPanel", [bx(0, -0.75, 0.75, -0.05, 0.05, 0, 1.0)], [wood])
+
+# Security desk 1.6 x 0.7 x 0.8 (use Prop_Chair_Office as its chair)
+add("Prop_SecurityDesk", [
+    bx(0, -0.8, 0.8, -0.35, 0.35, 0.76, 0.8),
+    bx(0, -0.8, -0.76, -0.35, 0.35, 0, 0.76),
+    bx(0, -0.76, 0.4, 0.3, 0.35, 0.1, 0.76),
+    bx(0, 0.4, 0.8, -0.34, 0.32, 0, 0.76),
+    bx(1, 0.42, 0.78, -0.35, -0.34, 0.03, 0.25),
+    bx(1, 0.42, 0.78, -0.35, -0.34, 0.28, 0.5),
+    bx(1, 0.42, 0.78, -0.35, -0.34, 0.53, 0.73)], [wood, metal])
+
+# Coat rack 0.6 x 0.5 x 1.8 with 3 coats and a key ring
+add("Prop_CoatRack", [
+    bx(0, -0.3, 0.3, -0.03, 0.03, 0, 0.05),
+    bx(0, -0.03, 0.03, -0.25, 0.25, 0, 0.05),
+    cyl(0, 0, 0, 0.02, 0.05, 1.75),
+    bx(0, -0.3, 0.3, -0.02, 0.02, 1.64, 1.67),
+    bx(0, -0.02, 0.02, -0.25, 0.25, 1.64, 1.67),
+    bx(1, -0.28, -0.04, -0.07, 0.05, 0.85, 1.64),
+    bx(1, 0.04, 0.28, -0.05, 0.07, 0.95, 1.64),
+    bx(1, -0.12, 0.12, 0.12, 0.22, 0.9, 1.64),
+    bx(0, 0.24, 0.28, -0.02, 0.02, 1.56, 1.64)], [metal, fabric])
+
+# Ward shutter 3.0 x 0.1 x 2.6: frame + panel + raised panel (pivot = bottom center of the frame)
+add("Prop_WardShutter_Frame", [
+    bx(0, -1.5, -1.4, -0.05, 0.05, 0, 2.6),
+    bx(0, 1.4, 1.5, -0.05, 0.05, 0, 2.6),
+    bx(0, -1.4, 1.4, -0.05, 0.05, 2.5, 2.6)], [metal])
+slats_closed = [bx(0, -1.4, 1.4, -0.02, 0.02, i * 0.24, i * 0.24 + 0.22) for i in range(10)]
+slats_raised = [bx(0, -1.4, 1.4, -0.02, 0.02, 0.1 + i * 0.24, 0.1 + i * 0.24 + 0.22) for i in range(10)]
+add("Prop_WardShutter_Panel", slats_closed, [metal])
+add("Prop_WardShutter_Panel_Raised", slats_raised, [metal])
+
+# Grid mein rakho (sirf dekhne ke liye)
+for i, obj in enumerate(pieces):
+    obj.location = ((i % 8) * 5, (i // 8) * 5, 0)
+
+# Export: har piece alag FBX
+for obj in pieces:
+    loc = obj.location.copy()
+    obj.location = (0, 0, 0)
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.export_scene.fbx(
+        filepath=os.path.join(EXPORT_DIR, obj.name + ".fbx"),
+        use_selection=True,
+        object_types={'MESH'},
+        global_scale=1.0,
+        apply_unit_scale=True,
+        apply_scale_options='FBX_SCALE_UNITS',
+        axis_forward='-Z',
+        axis_up='Y',
+        bake_space_transform=True,
+    )
+    obj.location = loc
+
+print("DONE:", len(pieces), "pieces exported to", EXPORT_DIR)
