@@ -1,32 +1,54 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Turns the player left/right and tilts the camera up/down with the mouse.
+/// <summary>
+/// Mouse look. Yaw (left/right) turns the Player root, pitch (up/down) tilts CameraRoot.
+/// Roll is never touched here: clip-driven camera motion (the opening, head bob) lives on BobPivot.
+/// </summary>
+[RequireComponent(typeof(PlayerInputs))]
 public class PlayerLook : MonoBehaviour
 {
-    [SerializeField] private Transform cameraTransform;
-    [SerializeField] private float mouseSensitivity = 0.1f;
-    [SerializeField] private float maxLookAngle = 85f;
+    [Header("References")]
+    public Transform cameraRoot;          // the CameraRoot child; pitch is applied here
 
-    private float verticalRotation = 0f;
+    [Header("Settings")]
+    public float sensitivity = 0.15f;     // degrees per pixel of mouse movement
+    public float maxPitch = 80f;
+    public bool lookEnabled = true;       // the opening sequence turns this off
 
-    private void Start()
+    PlayerInputs input;
+    float pitch;
+
+    void Awake()
     {
-        // Hide the cursor and lock it to the game window
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        input = GetComponent<PlayerInputs>();
     }
 
-    private void Update()
+    void OnEnable()
     {
-        Vector2 mouseDelta = Mouse.current.delta.ReadValue() * mouseSensitivity;
+        SetCursorLocked(true);
+    }
 
-        // Left/right: turn the whole player body
-        transform.Rotate(Vector3.up * mouseDelta.x);
+    void Update()
+    {
+        // Esc frees the mouse, a left click grabs it again (handy while testing in the Editor).
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            SetCursorLocked(false);
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame
+            && Cursor.lockState != CursorLockMode.Locked)
+            SetCursorLocked(true);
 
-        // Up/down: tilt only the camera, and stop it from flipping over
-        verticalRotation -= mouseDelta.y;
-        verticalRotation = Mathf.Clamp(verticalRotation, -maxLookAngle, maxLookAngle);
-        cameraTransform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
+        if (!lookEnabled || Cursor.lockState != CursorLockMode.Locked) return;
+
+        Vector2 delta = input.Look * sensitivity;
+        transform.Rotate(0f, delta.x, 0f);
+        pitch = Mathf.Clamp(pitch - delta.y, -maxPitch, maxPitch);
+        cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+    }
+
+    static void SetCursorLocked(bool locked)
+    {
+        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !locked;
     }
 }
