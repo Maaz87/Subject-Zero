@@ -538,7 +538,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d27ed1920d8594340b6a9c184a0c5b27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuBuilder
-  newGameScene: Ward_TwoRooms
+  newGameScene: Level_Demo
   continuePrefsKey: SZ_LastScene
   requireSaveForContinue: 0
   serifFont: {fileID: 0}
