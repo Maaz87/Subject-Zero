@@ -21,7 +21,7 @@ public class OneShotTrigger : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         if (fired) return;
-        if (other.GetComponentInParent<PlayerMovement>() == null) return;   // only the player counts
+        if (other.GetComponentInParent<PlayerMove>() == null) return;   // only the player counts
         fired = true;
         onEnter?.Invoke();
     }
