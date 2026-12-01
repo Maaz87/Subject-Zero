@@ -1,0 +1,129 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// The wake-up: the player hangs upside down, holds E to break the strap, falls, and the emergency lamp dies.
+/// THE MOTION IS ANIMATION, NOT CODE. Put this script on BobPivot, next to an Animator that has:
+///   - a looping default state (the upside-down sway),
+///   - a trigger "Free" that goes to a clip rolling the camera 180 to 0 and dropping it,
+///   - optional trigger "Jolt" that plays a small shake.
+/// In the "Free" clip add two Animation Events: OnLanded (at the moment of the thud) and OnFreed (at the end).
+/// The black fade-in at the start comes from ScreenFader.
+/// </summary>
+[RequireComponent(typeof(Animator))]
+public class OpeningSequence : MonoBehaviour
+{
+    [Header("Hold E")]
+    public float holdSeconds = 4f;
+    public float decayPerSecond = 0.5f;
+    public float startDelay = 2.5f;                 // wait for the fade-in before showing the prompt
+
+    [Header("Optional sounds and the lamp")]
+    public LightFlicker emergencyLamp;              // dies on landing
+    public AudioSource creakSound;
+    public AudioSource snapSound;
+    public AudioSource thudSound;
+
+    [Header("Testing")]
+    public bool skipWithBackspace = true;
+
+    Animator anim;
+    PlayerInputs inputs;
+    PlayerLook look;
+    PlayerMove move;
+    Interactor interactor;
+    float progress, delay, lastJolt;
+    bool freed, finished;
+    bool hasJolt;
+    GUIStyle style;
+
+    void Awake()
+    {
+        anim = GetComponent<Animator>();
+        inputs = FindFirstObjectByType<PlayerInputs>();
+        look = FindFirstObjectByType<PlayerLook>();
+        move = FindFirstObjectByType<PlayerMove>();
+        interactor = FindFirstObjectByType<Interactor>();
+        foreach (var p in anim.parameters) if (p.name == "Jolt") hasJolt = true;
+    }
+
+    void Start()
+    {
+        delay = startDelay;
+        Lock(true);
+    }
+
+    void Lock(bool locked)
+    {
+        if (look != null) look.lookEnabled = !locked;
+        if (move != null) move.moveEnabled = !locked;
+        if (interactor != null) interactor.enabled = !locked;
+    }
+
+    void Update()
+    {
+        if (freed) return;
+
+        if (skipWithBackspace && Keyboard.current != null && Keyboard.current.backspaceKey.wasPressedThisFrame)
+        {
+            Release();
+            return;
+        }
+
+        if (delay > 0f) { delay -= Time.deltaTime; return; }
+
+        if (inputs.InteractHeld) progress += Time.deltaTime / holdSeconds;
+        else progress = Mathf.Max(0f, progress - decayPerSecond * Time.deltaTime);
+
+        // a small jolt each quarter of the way
+        float quarter = Mathf.Floor(progress * 4f);
+        if (quarter > lastJolt)
+        {
+            lastJolt = quarter;
+            if (hasJolt) anim.SetTrigger("Jolt");
+            if (creakSound != null) creakSound.Play();
+        }
+        if (progress < 0.25f) lastJolt = 0f;
+
+        if (progress >= 1f) Release();
+    }
+
+    void Release()
+    {
+        freed = true;
+        if (snapSound != null) snapSound.Play();
+        anim.SetTrigger("Free");
+    }
+
+    // ---- called by Animation Events inside the "Free" clip ----
+
+    public void OnLanded()
+    {
+        if (thudSound != null) thudSound.Play();
+        if (emergencyLamp != null) emergencyLamp.Kill();
+    }
+
+    public void OnFreed()
+    {
+        finished = true;
+        Lock(false);
+    }
+
+    void OnGUI()
+    {
+        if (freed || delay > 0f) return;
+
+        if (style == null)
+            style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 24 };
+
+        float cx = Screen.width * 0.5f;
+        float y = Screen.height * 0.78f;
+        GUI.Label(new Rect(cx - 200f, y, 400f, 36f), "Hold [E]", style);
+
+        GUI.color = new Color(1f, 1f, 1f, 0.25f);
+        GUI.DrawTexture(new Rect(cx - 120f, y + 40f, 240f, 6f), Texture2D.whiteTexture);
+        GUI.color = new Color(1f, 1f, 1f, 0.9f);
+        GUI.DrawTexture(new Rect(cx - 120f, y + 40f, 240f * Mathf.Clamp01(progress), 6f), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+    }
+}
