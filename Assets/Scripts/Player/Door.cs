@@ -73,6 +73,8 @@ public class Door : MonoBehaviour, IInteractable, IPromptOptions
 
     public void Interact(Interactor who)
     {
+                Debug.Log($"Door Interact called! isOpen was: {isOpen} at frame {Time.frameCount}");
+
         if (OnWrongSide()) return;
         if (locked) { Play(lockedClip); return; }
 
