@@ -110,6 +110,17 @@ public class FlashlightController : MonoBehaviour
         Changed?.Invoke();
     }
 
+    public bool IsSwapping => swapping;
+
+    public void Restore(bool has, float savedCharge, int savedBatteries)
+    {
+        hasFlashlight = has;
+        charge = savedCharge;
+        batteries = savedBatteries;
+        isOn = false;
+        Changed?.Invoke();
+    }
+
     // ---- internals ----
 
     void Toggle()
