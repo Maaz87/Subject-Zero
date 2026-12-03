@@ -47,8 +47,17 @@ public class OpeningSequence : MonoBehaviour
         foreach (var p in anim.parameters) if (p.name == "Jolt") hasJolt = true;
     }
 
-    void Start()
+     void Start()
     {
+        if (SaveSystem.Exists() || (GameState.Instance != null && (GameState.Instance.HasRecKey || GameState.Instance.HasFuse || GameState.Instance.PowerRestored)))
+        {
+            if (anim != null) anim.enabled = false;
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
+            Lock(false);
+            enabled = false;
+            return;
+        }
         delay = startDelay;
         Lock(true);
     }
