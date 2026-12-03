@@ -31,6 +31,13 @@ public class PlayerMove : MonoBehaviour
         input = GetComponent<PlayerInputs>();
     }
 
+        void OnDisable()
+    {
+        horizontal = Vector3.zero;
+        IsSprinting = false;
+    }
+
+
     void Update()
     {
         Vector2 wishInput = moveEnabled ? input.Move : Vector2.zero;
