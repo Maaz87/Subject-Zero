@@ -540,7 +540,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuBuilder
   newGameScene: Level_Demo
   continuePrefsKey: SZ_LastScene
-  requireSaveForContinue: 0
+  requireSaveForContinue: 1
   serifFont: {fileID: 0}
   monoFont: {fileID: 0}
   serifSource: {fileID: 0}

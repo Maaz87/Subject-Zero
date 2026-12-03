@@ -167,7 +167,7 @@ public class SubjectZeroMainMenu : MonoBehaviour
         creditsItem = MakeItem(m, "CREDITS", 751, serif, () => Open(creditsPanel, creditsBack));
         exitItem = MakeItem(m, "EXIT", 830, serif, QuitGame);
         fallbackFocus = newGameItem;
-        if (requireSaveForContinue && !PlayerPrefs.HasKey(continuePrefsKey)) continueItem.interactable = false;
+if (requireSaveForContinue && !SaveSystem.Exists()) continueItem.interactable = false;
 
         // footer
         var fl = MakeText(m, "Build", buildLabel, 17, new Color(0.55f, 0.58f, 0.58f), FontStyles.Normal, mono,
@@ -251,16 +251,25 @@ public class SubjectZeroMainMenu : MonoBehaviour
 
     // ================================================================ actions
     void StartNewGame()
-    {
-        PlayerPrefs.SetString(continuePrefsKey, newGameScene);
-        PlayerPrefs.Save();
-        StartCoroutine(LoadScene(newGameScene));
-    }
+{
+    SaveSystem.NewGame();
+    StartCoroutine(LoadScene(newGameScene));
+}
 
-    void ContinueGame()
+
+   void ContinueGame()
+{
+    if (loading) return;
+    if (SaveSystem.Exists())
     {
-        StartCoroutine(LoadScene(PlayerPrefs.GetString(continuePrefsKey, newGameScene)));
+        loading = true;
+        menuGroup.interactable = false;
+        SaveSystem.Continue();
+        return;
     }
+    StartCoroutine(LoadScene(PlayerPrefs.GetString(continuePrefsKey, newGameScene)));
+}
+
 
     void QuitGame()
     {
