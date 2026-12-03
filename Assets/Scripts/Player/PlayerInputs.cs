@@ -18,16 +18,16 @@ public class PlayerInputs : MonoBehaviour
     public bool FlashlightPressed => flashlight.WasPressedThisFrame();
     public bool ReloadPressed => reload.WasPressedThisFrame();
 
-    void Awake()
+        void Awake()
     {
-        move = new InputAction("Move", InputActionType.Value);
+        move = new InputAction("Move", InputActionType.Value, expectedControlType: "Vector2");
         move.AddCompositeBinding("2DVector")
             .With("Up", "<Keyboard>/w")
             .With("Down", "<Keyboard>/s")
             .With("Left", "<Keyboard>/a")
             .With("Right", "<Keyboard>/d");
 
-        look = new InputAction("Look", InputActionType.Value, "<Mouse>/delta");
+        look = new InputAction("Look", InputActionType.Value, "<Mouse>/delta", expectedControlType: "Vector2");
         sprint = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
         interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
         flashlight = new InputAction("Flashlight", InputActionType.Button, "<Keyboard>/f");
@@ -35,6 +35,7 @@ public class PlayerInputs : MonoBehaviour
 
         all = new[] { move, look, sprint, interact, flashlight, reload };
     }
+
 
     void OnEnable()  { foreach (var a in all) a.Enable(); }
     void OnDisable() { foreach (var a in all) a.Disable(); }
