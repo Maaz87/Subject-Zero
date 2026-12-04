@@ -3,11 +3,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
 
-/// <summary>
-/// TMP Canvas UI panel for reading documents.
-/// Place on a Canvas inside GameSystems.prefab.
-/// Locks player movement, look, and interactor while open.
-/// </summary>
 public class ReaderPanel : MonoBehaviour
 {
     public static ReaderPanel Instance { get; private set; }
@@ -17,6 +12,8 @@ public class ReaderPanel : MonoBehaviour
     public TextMeshProUGUI titleText;
     public TextMeshProUGUI bodyText;
     public TextMeshProUGUI promptText;
+
+    public bool IsOpen => isOpen;
 
     bool isOpen;
     int openedFrame;
@@ -35,11 +32,19 @@ public class ReaderPanel : MonoBehaviour
         if (panelRoot != null) panelRoot.SetActive(false);
     }
 
-    void Start()
+    void RefreshPlayerRefs()
     {
-        look = FindFirstObjectByType<PlayerLook>();
-        move = FindFirstObjectByType<PlayerMove>();
-        interactor = FindFirstObjectByType<Interactor>();
+        if (look == null) look = FindFirstObjectByType<PlayerLook>();
+        if (move == null) move = FindFirstObjectByType<PlayerMove>();
+        if (interactor == null) interactor = FindFirstObjectByType<Interactor>();
+    }
+
+    void SetPlayerLocked(bool locked)
+    {
+        RefreshPlayerRefs();
+        if (look != null) look.lookEnabled = !locked;
+        if (move != null) move.moveEnabled = !locked;
+        if (interactor != null) interactor.enabled = !locked;
     }
 
     public void Show(DocumentData data, System.Action onClose = null)
@@ -64,11 +69,8 @@ public class ReaderPanel : MonoBehaviour
         if (bodyText != null) bodyText.text = body;
         if (promptText != null) promptText.text = "[E] Close";
 
-        if (look != null) look.lookEnabled = false;
-        if (move != null) move.moveEnabled = false;
-        if (interactor != null) interactor.enabled = false;
+        SetPlayerLocked(true);
 
-        // Add to FragmentInventory on read
         if (!string.IsNullOrEmpty(docId) && FragmentInventory.Instance != null)
         {
             FragmentInventory.Instance.Add(docId, docTitle, docBody);
@@ -84,7 +86,7 @@ public class ReaderPanel : MonoBehaviour
     void Update()
     {
         if (!isOpen) return;
-        if (Time.frameCount <= openedFrame + 1) return; // ignore same frame press
+        if (Time.frameCount <= openedFrame + 1) return;
 
         bool close = (Keyboard.current != null) &&
                      (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame);
@@ -99,9 +101,7 @@ public class ReaderPanel : MonoBehaviour
         isOpen = false;
         if (panelRoot != null) panelRoot.SetActive(false);
 
-        if (look != null) look.lookEnabled = true;
-        if (move != null) move.moveEnabled = true;
-        if (interactor != null) interactor.enabled = true;
+        SetPlayerLocked(false);
 
         onCloseCallback?.Invoke();
         onCloseCallback = null;

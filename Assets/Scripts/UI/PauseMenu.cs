@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using TMPro;
-using System.Collections;
 
 namespace SubjectZero.UI
 {
@@ -14,11 +13,9 @@ namespace SubjectZero.UI
         [SerializeField] private GameObject pauseRoot;
         [SerializeField] private TextMeshProUGUI statusText;
 
-        [Header("Settings")]
-        [SerializeField] private string mainMenuSceneName = "MainMenu";
-
         private bool isPaused;
-        private float savedTimeScale = 1f;
+        private string fallbackStatus = "";
+        private float fallbackStatusUntil;
 
         private void Awake()
         {
@@ -28,38 +25,46 @@ namespace SubjectZero.UI
                 return;
             }
             Instance = this;
-            
+
             if (pauseRoot != null)
                 pauseRoot.SetActive(false);
-                
-            if (statusText != null)
-                statusText.text = "";
+
+            var canvas = GetComponent<Canvas>();
+            if (canvas != null)
+                canvas.enabled = false;
         }
 
         private void Update()
         {
-            // Skip if Keyboard isn't available
             if (Keyboard.current == null) return;
 
-            // Toggle pause on Escape
-            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.pKey.wasPressedThisFrame)
             {
                 if (CanTogglePause())
-                {
                     TogglePause();
-                }
+                return;
+            }
+
+            if (isPaused)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+
+                if (Keyboard.current.digit1Key.wasPressedThisFrame) Resume();
+                else if (Keyboard.current.digit2Key.wasPressedThisFrame) SaveGame();
+                else if (Keyboard.current.digit3Key.wasPressedThisFrame) ReturnToMainMenu();
             }
         }
 
         private bool CanTogglePause()
         {
-            // Don't pause in Menu scenes
-            string currentScene = SceneManager.GetActiveScene().name;
-            if (currentScene.Contains("Menu")) return false;
+            if (SceneManager.GetActiveScene().buildIndex == 0) return false;
 
-            // Don't pause if the Document Reader is open (Roadmap Step 4)
-            // Assuming ReaderPanel singleton exists per GEMINI.md instructions
-            if (!isPaused && Time.timeScale == 0f) return false;
+            if (!isPaused)
+            {
+                if (Time.timeScale == 0f) return false;
+                if (ReaderPanel.Instance != null && ReaderPanel.Instance.IsOpen) return false;
+            }
 
             return true;
         }
@@ -78,64 +83,86 @@ namespace SubjectZero.UI
 
         private void SetPausedState(bool paused)
         {
-            // Toggle UI
-            if (pauseRoot != null)
-                pauseRoot.SetActive(paused);
+            Time.timeScale = paused ? 0f : 1f;
 
-            // Time Scale
-            if (paused)
-            {
-                savedTimeScale = Time.timeScale;
-                Time.timeScale = 0f;
-            }
-            else
-            {
-                Time.timeScale = 1f;
-            }
-
-            // Cursor Management (per GEMINI.md Cursor Rule)
             Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = paused;
 
-            // Lock/Unlock Player Systems (per GEMINI.md Player Locking)
-            // Accessing components on Player - assuming they are findable or singletons
-            var player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
-            {
-                if (player.TryGetComponent(out PlayerLook look)) look.lookEnabled = !paused;
-                if (player.TryGetComponent(out PlayerMove move)) move.moveEnabled = !paused;
-                if (player.TryGetComponent(out Interactor inter)) inter.enabled = !paused;
-            }
-            
-            // Clear status text
-            if (statusText != null)
-                statusText.text = "";
+            var look = FindFirstObjectByType<PlayerLook>();
+            var move = FindFirstObjectByType<PlayerMove>();
+            var inter = FindFirstObjectByType<Interactor>();
+
+            if (look != null) look.lookEnabled = !paused;
+            if (move != null) move.moveEnabled = !paused;
+            if (inter != null) inter.enabled = !paused;
+
+            fallbackStatus = "";
         }
 
         public void SaveGame()
         {
-            // Assuming SaveSystem exists per Roadmap Step 4/Save Persistence section
-            // In a real scenario, we'd check if the class exists via reflection or knowing the codebase
-SaveSystem.Save("manual_pause");
-            
-            if (statusText != null)
-            {
-                StopAllCoroutines();
-                StartCoroutine(ShowStatus("Game Saved", 2f));
-            }
+            SaveSystem.Save("manual_pause");
+            fallbackStatus = "Game Saved!";
+            fallbackStatusUntil = Time.unscaledTime + 2f;
         }
 
-        private IEnumerator ShowStatus(string message, float duration)
+                public void ReturnToMainMenu()
         {
-            statusText.text = message;
-            yield return new WaitForSecondsRealtime(duration);
-            statusText.text = "";
-        }
-
-        public void ReturnToMainMenu()
-        {
+            isPaused = false;
             Time.timeScale = 1f;
-            SceneManager.LoadScene(mainMenuSceneName);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            if (SceneLoader.Instance != null)
+                SceneLoader.Instance.Load("MainMenu", "");
+            else
+                SceneManager.LoadScene(0);
+        }
+
+
+        private void OnGUI()
+        {
+            if (!isPaused) return;
+
+            GUI.depth = -100;
+            GUI.color = new Color(0.04f, 0.04f, 0.06f, 0.85f);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+
+            var titleStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 34,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
+            var btnStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 20
+            };
+
+            float cx = Screen.width * 0.5f;
+            float cy = Screen.height * 0.5f;
+
+            GUI.Label(new Rect(cx - 200f, cy - 170f, 400f, 50f), "PAUSED", titleStyle);
+
+            if (GUI.Button(new Rect(cx - 150f, cy - 80f, 300f, 50f), "[1] Resume", btnStyle))
+                Resume();
+
+            if (GUI.Button(new Rect(cx - 150f, cy - 15f, 300f, 50f), "[2] Save Game", btnStyle))
+                SaveGame();
+
+            if (GUI.Button(new Rect(cx - 150f, cy + 50f, 300f, 50f), "[3] Main Menu", btnStyle))
+                ReturnToMainMenu();
+
+            if (!string.IsNullOrEmpty(fallbackStatus) && Time.unscaledTime < fallbackStatusUntil)
+            {
+                var statusStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 18,
+                    alignment = TextAnchor.MiddleCenter
+                };
+                GUI.Label(new Rect(cx - 200f, cy + 120f, 400f, 35f), fallbackStatus, statusStyle);
+            }
         }
     }
 }

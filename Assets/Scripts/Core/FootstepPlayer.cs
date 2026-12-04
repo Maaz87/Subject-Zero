@@ -21,9 +21,12 @@ public class FootstepPlayer : MonoBehaviour
     float distance, lastTime;
 
     void Awake()
-    {
-        move = GetComponent<PlayerMove>();
-    }
+{
+    move = GetComponent<PlayerMove>();
+    if (source == null) source = GetComponent<AudioSource>();
+    AudioListener.pause = false;
+}
+
 
     void Update()
     {
