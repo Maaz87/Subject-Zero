@@ -40,6 +40,8 @@ public class WardenAI : MonoBehaviour
     float lostTimer;
     Vector3 lastSeen;
 
+    public static bool IsPlayerHidden { get; set; }
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -48,12 +50,14 @@ public class WardenAI : MonoBehaviour
     void OnEnable()
     {
         EnterPatrol(0);
+        IsPlayerHidden = false; // Reset on enable just in case
     }
 
     Vector3 Eye => transform.position + Vector3.up * 1.6f;
 
     bool HasLineOfSight()
     {
+        if (IsPlayerHidden) return false;
         Vector3 target = player.position + Vector3.up * 1.4f;
         Vector3 d = target - Eye;
         if (Physics.Raycast(Eye, d.normalized, out RaycastHit hit, d.magnitude, sightMask, QueryTriggerInteraction.Ignore))
