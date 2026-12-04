@@ -35,7 +35,7 @@ We are currently executing Phase 1 (Steps 4–10) toward a Dec 4 playable build.
 - **Step 10:** Build verification (`Windows x64` `.exe` build test).
 
 ## Workflow Per Step
-1. Read existing relevant scripts in `Assets/Scripts/` before writing new code.
+1. Read existing relevant scripts in `Assets/Scripts/` before writing new code. Only read files explicitly tagged with @ in the user prompt; NEVER run SearchText, FindFiles, or MCP scene/hierarchy queries unless asked.
 2. Write clean, well-commented C# scripts using `TMPro` for all UI text.
 3. Build the required UI/Prefabs in Unity Editor and wire all serialized references.
 4. Check Unity Console and fix any compiler warnings or errors before reporting completion.
