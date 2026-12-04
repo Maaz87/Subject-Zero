@@ -29,8 +29,10 @@ public class PlayerLook : MonoBehaviour
         SetCursorLocked(true);
     }
 
-    void Update()
+        void Update()
     {
+        if (!lookEnabled) return;
+
         // Esc frees the mouse, a left click grabs it again (handy while testing in the Editor).
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             SetCursorLocked(false);
@@ -38,13 +40,14 @@ public class PlayerLook : MonoBehaviour
             && Cursor.lockState != CursorLockMode.Locked)
             SetCursorLocked(true);
 
-        if (!lookEnabled || Cursor.lockState != CursorLockMode.Locked) return;
+        if (Cursor.lockState != CursorLockMode.Locked) return;
 
         Vector2 delta = input.Look * sensitivity;
         transform.Rotate(0f, delta.x, 0f);
         pitch = Mathf.Clamp(pitch - delta.y, -maxPitch, maxPitch);
         cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
+
 
     static void SetCursorLocked(bool locked)
     {
