@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f133c20fff01ca0479969e3d9a93913c, type: 3}
+  m_Name: DOC_01_Sample
+  m_EditorClassIdentifier: Assembly-CSharp::DocumentData
+  id: doc_ward_log_01
+  title: Patient Log #304 - Dr. Aris Thorne
+  body: 'Subject shows severe resistance to the experimental acoustics.
+
+
+    At
+    0230 hours, whispering reported in Ward B, despite absolute acoustic isolation.
+    The frequency matches the anomaly recorded during the collapse.
+
+
+    We must
+    increase the suppressor voltage before the next cycle. If the containment breaches
+    again, protocol dictates immediate sealing of the lower levels.'
+  onFirstRead:
+    m_PersistentCalls:
+      m_Calls: []
