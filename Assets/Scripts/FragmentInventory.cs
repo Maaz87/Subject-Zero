@@ -4,9 +4,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The journal of fragments (documents and tapes) the player has found.
-/// Put ONE on an empty object called FragmentInventory. Add fragments with DocumentFragment.
 /// Tab opens the journal; A and D (or the arrow keys) change the page; Tab or Esc closes it.
-/// Drawn with OnGUI for now.
 /// </summary>
 public class FragmentInventory : MonoBehaviour
 {
@@ -37,11 +35,11 @@ public class FragmentInventory : MonoBehaviour
         Instance = this;
     }
 
-    void Start()
+    void RefreshPlayerRefs()
     {
-        look = FindFirstObjectByType<PlayerLook>();
-        move = FindFirstObjectByType<PlayerMove>();
-        interactor = FindFirstObjectByType<Interactor>();
+        if (look == null) look = FindFirstObjectByType<PlayerLook>();
+        if (move == null) move = FindFirstObjectByType<PlayerMove>();
+        if (interactor == null) interactor = FindFirstObjectByType<Interactor>();
     }
 
     public void Add(string id, string title, string body)
@@ -61,9 +59,12 @@ public class FragmentInventory : MonoBehaviour
 
         if (!open)
         {
-            // do not open while something else (the reader, the opening) has locked the player
-            if (kb.tabKey.wasPressedThisFrame && look != null && look.lookEnabled && fragments.Count > 0)
-                SetOpen(true);
+            if (kb.tabKey.wasPressedThisFrame && fragments.Count > 0)
+            {
+                RefreshPlayerRefs();
+                if (look != null && look.lookEnabled)
+                    SetOpen(true);
+            }
             return;
         }
 
@@ -74,6 +75,7 @@ public class FragmentInventory : MonoBehaviour
 
     void SetOpen(bool value)
     {
+        RefreshPlayerRefs();
         open = value;
         index = Mathf.Clamp(index, 0, Mathf.Max(0, fragments.Count - 1));
         if (look != null) look.lookEnabled = !open;

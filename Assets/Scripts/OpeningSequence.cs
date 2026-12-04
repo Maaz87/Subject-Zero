@@ -38,14 +38,24 @@ public class OpeningSequence : MonoBehaviour
     GUIStyle style;
 
     void Awake()
-    {
-        anim = GetComponent<Animator>();
-        inputs = FindFirstObjectByType<PlayerInputs>();
-        look = FindFirstObjectByType<PlayerLook>();
-        move = FindFirstObjectByType<PlayerMove>();
-        interactor = FindFirstObjectByType<Interactor>();
-        foreach (var p in anim.parameters) if (p.name == "Jolt") hasJolt = true;
-    }
+         {
+             anim = GetComponent<Animator>();
+             look = FindFirstObjectByType<PlayerLook>();
+             move = FindFirstObjectByType<PlayerMove>();
+             interactor = FindFirstObjectByType<Interactor>();
+    
+             // Fix: Get PlayerInputs from the player's Interactor component rather than FindFirstObjectByType
+            if (interactor != null)
+            {
+                inputs = interactor.GetComponent<PlayerInputs>();
+            }
+            if (inputs == null)
+            {
+                inputs = FindFirstObjectByType<PlayerInputs>();
+            }
+   
+            foreach (var p in anim.parameters) if (p.name == "Jolt") hasJolt = true;
+       }
 
      void Start()
     {

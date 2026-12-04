@@ -70,8 +70,9 @@ public class SubjectZeroMainMenu : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        volume = PlayerPrefs.GetFloat("SZ_Volume", 0.7f);
-        AudioListener.volume = volume;
+        volume = Mathf.Max(0.2f, PlayerPrefs.GetFloat("SZ_Volume", 0.7f));
+AudioListener.volume = volume;
+
 
         EnsureEventSystem();
         sfx = gameObject.AddComponent<AudioSource>();
