@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_01_Sample
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: tape_ward_01
+  tapeTitle: Audio Log #04 - Security Override
+  audioClip: {fileID: 0}
+  cues:
+  - startTime: 0.5
+    duration: 3.5
+    speaker: Dr. Aris Thorne
+    line: This is Dr. Thorne. Emergency protocol theta is now active.
+  - startTime: 4.5
+    duration: 4
+    speaker: Dr. Aris Thorne
+    line: If you are hearing this recording, the primary containment block has already
+      fractured.
+  - startTime: 9
+    duration: 4.5
+    speaker: Automated Voice
+    line: Warning. Radiation levels rising in Sub-Level 2. Seal doors immediately.
+  - startTime: 14
+    duration: 4
+    speaker: Dr. Aris Thorne
+    line: May God forgive what we built down here.
+  addToJournal: 1
