@@ -1,0 +1,67 @@
+import bpy, bmesh, os
+
+EXPORT_DIR = r"C:\Users\j\Documents\Subject-Zero\Assets\Art\Models"
+os.makedirs(EXPORT_DIR, exist_ok=True)
+bpy.context.scene.unit_settings.system = 'METRIC'
+bpy.context.scene.unit_settings.scale_length = 1.0
+
+def get_material(name, color):
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = color
+    return mat
+
+def make_piece(name, boxes, mat):
+    bm = bmesh.new()
+    for x0, x1, y0, y1, z0, z1 in boxes:
+        verts = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+        bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=verts)
+        bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), verts=verts)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(island_margin=0.02)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return obj
+
+wood = get_material("M_Wood", (0.18, 0.12, 0.08, 1))
+
+# Baseboard: 2 m long, 0.12 high, 0.02 deep. Pivot = bottom corner at the wall.
+pieces = [
+    make_piece("Baseboard_2m_A", [(0, 2, 0, 0.02, 0, 0.12)], wood),
+]
+
+for i, obj in enumerate(pieces):
+    obj.location = (i * 3, 0, 0)
+
+for obj in pieces:
+    loc = obj.location.copy()
+    obj.location = (0, 0, 0)
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.export_scene.fbx(
+        filepath=os.path.join(EXPORT_DIR, obj.name + ".fbx"),
+        use_selection=True,
+        object_types={'MESH'},
+        global_scale=1.0,
+        apply_unit_scale=True,
+        apply_scale_options='FBX_SCALE_UNITS',
+        axis_forward='-Z',
+        axis_up='Y',
+        bake_space_transform=True,
+    )
+    obj.location = loc
+
+print("DONE:", len(pieces), "pieces")
