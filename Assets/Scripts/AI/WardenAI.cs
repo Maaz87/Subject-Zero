@@ -1,12 +1,12 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
 /// The Warden: patrols a waypoint loop, investigates the player's flashlight beam, hunts when the beam hits
 /// his face (or the player is very close), and searches before giving up. Catching the player is a soft fail.
-/// Setup: a capsule with a NavMeshAgent, this script, and the NavMesh baked. Keep the Warden object UNTICKED
-/// in the scene; PowerEvent switches it on (On Restored > Warden GameObject.SetActive).
+/// Drives the child Animator Controller via Speed, IsChasing, IsInvestigating, and Attack.
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public class WardenAI : MonoBehaviour
@@ -14,7 +14,9 @@ public class WardenAI : MonoBehaviour
     [Header("References")]
     public Transform player;                 // the Player root
     public FlashlightController flashlight;  // on the Player root
-    public Transform[] waypoints;            // the patrol loop, in order
+    public Animator animator;                // on Warden_rigged (auto-found if empty)
+    public Transform[] waypoints;            // starting patrol loop (Main Hub only)
+    public Transform[] fullWaypoints;        // expanded patrol loop (Main Hub + Records Room)
     public Transform respawnPoint;           // where the player returns after being caught
     public LayerMask sightMask = ~0;         // what can block his view
 
@@ -25,6 +27,8 @@ public class WardenAI : MonoBehaviour
 
     [Header("Senses")]
     public float seeBeamRange = 20f;         // he notices the beam within this distance
+    public float beamAngle = 35f;            // cone angle in which he notices the light beam
+
     public float faceRange = 8f;             // the beam hits his face within this distance: hunt
     public float faceAngle = 20f;
     public float closeRange = 3f;            // he sees you at this distance even without a light
@@ -40,17 +44,29 @@ public class WardenAI : MonoBehaviour
     float lostTimer;
     Vector3 lastSeen;
 
+    static readonly int SpeedId = Animator.StringToHash("Speed");
+    static readonly int ChasingId = Animator.StringToHash("IsChasing");
+    static readonly int InvestigatingId = Animator.StringToHash("IsInvestigating");
+    static readonly int AttackId = Animator.StringToHash("Attack");
+    readonly HashSet<int> animParams = new HashSet<int>();
+
     public static bool IsPlayerHidden { get; set; }
 
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            foreach (var p in animator.parameters)
+                animParams.Add(p.nameHash);
+        }
     }
 
     void OnEnable()
     {
         EnterPatrol(0);
-        IsPlayerHidden = false; // Reset on enable just in case
+        IsPlayerHidden = false;
     }
 
     Vector3 Eye => transform.position + Vector3.up * 1.6f;
@@ -65,12 +81,16 @@ public class WardenAI : MonoBehaviour
         return true;
     }
 
-    bool BeamSeen()
+      bool BeamSeen()
     {
-        if (flashlight == null || !flashlight.IsOn) return false;
-        if (Vector3.Distance(transform.position, player.position) > seeBeamRange) return false;
+        if (flashlight == null || !flashlight.IsOn || flashlight.beam == null) return false;
+        var beam = flashlight.beam.transform;
+        Vector3 toWarden = Eye - beam.position;
+        if (toWarden.magnitude > seeBeamRange) return false;
+        if (Vector3.Angle(beam.forward, toWarden) > beamAngle) return false;
         return HasLineOfSight();
     }
+
 
     bool BeamOnFace()
     {
@@ -87,6 +107,8 @@ public class WardenAI : MonoBehaviour
 
     void Update()
     {
+        UpdateAnimator();
+
         if (state == State.Caught) return;
 
         // Catching the player
@@ -101,7 +123,7 @@ public class WardenAI : MonoBehaviour
             case State.Patrol:
                 if (BeamOnFace() || CloseSight()) { EnterHunt(); break; }
                 if (BeamSeen()) { EnterInvestigate(); break; }
-                if (!agent.pathPending && agent.remainingDistance < 0.4f)
+                if (waypoints != null && waypoints.Length > 0 && !agent.pathPending && agent.remainingDistance < 0.4f)
                 {
                     timer -= Time.deltaTime;
                     if (timer <= 0f) EnterPatrol((wp + 1) % waypoints.Length);
@@ -137,6 +159,23 @@ public class WardenAI : MonoBehaviour
         }
     }
 
+    void UpdateAnimator()
+    {
+        if (animator == null) return;
+
+        float currentSpeed = agent.isStopped ? 0f : agent.velocity.magnitude;
+        bool isSearchingStopped = state == State.Search && !agent.pathPending && agent.remainingDistance < 0.6f;
+
+        if (animParams.Contains(SpeedId))
+            animator.SetFloat(SpeedId, currentSpeed, 0.1f, Time.deltaTime);
+
+        if (animParams.Contains(ChasingId))
+            animator.SetBool(ChasingId, state == State.Hunt);
+
+        if (animParams.Contains(InvestigatingId))
+            animator.SetBool(InvestigatingId, state == State.Investigate || isSearchingStopped);
+    }
+
     void EnterPatrol(int index)
     {
         state = State.Patrol;
@@ -144,6 +183,15 @@ public class WardenAI : MonoBehaviour
         agent.speed = patrolSpeed;
         timer = waitAtWaypoint;
         if (waypoints != null && waypoints.Length > 0) agent.SetDestination(waypoints[wp].position);
+    }
+
+    public void UnlockFullPatrol()
+    {
+        if (fullWaypoints != null && fullWaypoints.Length > 0)
+        {
+            waypoints = fullWaypoints;
+            EnterPatrol(NearestWaypoint());
+        }
     }
 
     void EnterInvestigate()
@@ -181,10 +229,23 @@ public class WardenAI : MonoBehaviour
         return best;
     }
 
-    IEnumerator Caught()
+       IEnumerator Caught()
     {
         state = State.Caught;
         agent.isStopped = true;
+
+        // Turn toward player and trigger Attack animation
+        if (player != null)
+        {
+            Vector3 lookDir = player.position - transform.position;
+            lookDir.y = 0f;
+            if (lookDir.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.LookRotation(lookDir);
+        }
+        if (animator != null && animParams.Contains(AttackId))
+            animator.SetTrigger(AttackId);
+
+        yield return new WaitForSeconds(0.5f);
 
         var fader = ScreenFader.Instance;
         if (fader != null)
@@ -193,23 +254,23 @@ public class WardenAI : MonoBehaviour
             yield return new WaitForSeconds(0.9f);
             fader.ShowCard("Back to your room.");
             yield return new WaitForSeconds(2f);
-        }
-
-        // send the player back, and the Warden to the start of his loop
-        var cc = player.GetComponent<CharacterController>();
-        if (cc != null) cc.enabled = false;
-        if (respawnPoint != null) { player.position = respawnPoint.position; player.rotation = respawnPoint.rotation; }
-        if (cc != null) cc.enabled = true;
-
-        if (waypoints != null && waypoints.Length > 0)
-            agent.Warp(waypoints[0].position);
-        agent.isStopped = false;
-
-        if (fader != null)
-        {
             fader.ShowCard("");
-            fader.FadeTo(0f, 1.2f);
         }
-        EnterPatrol(0);
+
+        // Reload from last checkpoint if saved; otherwise restart the scene cleanly
+        if (SaveSystem.Exists())
+        {
+            SaveSystem.Continue();
+        }
+         else
+        {
+            SaveSystem.NewGame();
+            string currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (SceneLoader.Instance != null)
+                SceneLoader.Instance.Load(currentScene, "");
+            else
+                UnityEngine.SceneManagement.SceneManager.LoadScene(currentScene);
+        }
     }
+
 }
