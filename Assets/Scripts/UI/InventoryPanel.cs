@@ -80,7 +80,7 @@ public class InventoryPanel : MonoBehaviour
 
         if (Time.frameCount <= openedFrame + 1) return;   // ignore the press that opened it
 
-        if (kb.iKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame) { Close(); return; }
+        if (kb.iKey.wasPressedThisFrame) { Close(); return; }   // Esc is left to the pause menu
 
         int docCount = Docs().Count;
         if (docCount > 0)
