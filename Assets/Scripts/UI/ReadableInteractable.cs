@@ -37,6 +37,9 @@ public class ReadableInteractable : MonoBehaviour, IInteractable, IPromptOptions
         {
             if (ReaderPanel.Instance.IsOpen) return;
             ReaderPanel.Instance.Show("", title, body, null);
+            // Put it in the inventory's Documents list (Add ignores duplicates).
+            var fragment = GetComponent<DocumentFragment>();
+            if (fragment != null) fragment.Collect();
             if (!hasRead)
             {
                 hasRead = true;
