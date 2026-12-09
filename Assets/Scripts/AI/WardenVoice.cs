@@ -2,20 +2,24 @@ using UnityEngine;
 
 /// <summary>
 /// Makes the Warden talk: every few seconds he says one of his lines, never the same one twice in a row.
-/// Put it on the Warden with a 3D AudioSource. He stays silent until the fuse is in
-/// (GameState.PowerRestored), then talks. It does not change WardenAI.
+/// Put it on the Warden with a 3D AudioSource. Everything is set in the Inspector:
+///   the clips (Lines), the pause between lines, the first-line delay, and on the AudioSource
+///   the volume, 3D distance and mixer. Untick this component to keep him silent; the PowerEvent's
+///   On Restored list ticks it (WardenVoice.enabled = true) when the fuse goes in.
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class WardenVoice : MonoBehaviour
 {
+    [Tooltip("The Warden's voice clips. Drag clips in or out here.")]
     public AudioClip[] lines;
+    [Tooltip("Random pause between lines, in seconds (min, max).")]
     public Vector2 secondsBetween = new Vector2(7f, 14f);
-    public float firstLineDelay = 1.5f;      // the first line comes soon after he appears
+    [Tooltip("Seconds from switching on to his first line.")]
+    public float firstLineDelay = 1.5f;
 
     AudioSource source;
     float timer;
     int last = -1;
-    bool powerWasOn;
 
     void Awake()
     {
@@ -30,11 +34,6 @@ public class WardenVoice : MonoBehaviour
     void Update()
     {
         if (lines == null || lines.Length == 0 || source == null) return;
-
-        // Silent until the fuse is inserted (story: the Warden only appears after PowerRestored).
-        bool powerOn = GameState.Instance != null && GameState.Instance.PowerRestored;
-        if (!powerOn) return;
-        if (!powerWasOn) { powerWasOn = true; timer = firstLineDelay; }
         if (source.isPlaying) return;
 
         timer -= Time.deltaTime;
