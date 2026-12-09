@@ -19,6 +19,8 @@ public class HUDPanel : MonoBehaviour
     public Image[] batterySegments;            // 4 segments, left to right
     public TextMeshProUGUI batteryCountText;
     public TextMeshProUGUI messageText;
+    public TextMeshProUGUI noticeText;         // "Checkpoint", top-right
+    public float noticeSeconds = 2.5f;
 
     [Header("Colours")]
     public Color segmentOn = new Color(1f, 1f, 1f, 0.9f);
@@ -28,6 +30,16 @@ public class HUDPanel : MonoBehaviour
     Interactor interactor;
     FlashlightHUD flashHud;
     FlashlightController flashlight;
+    float noticeTimer;
+
+    /// <summary>Shows a short notice top-right (for example "Checkpoint"). Can be called from a UnityEvent.</summary>
+    public void ShowNotice(string text)
+    {
+        if (noticeText == null) return;
+        noticeText.text = text;
+        noticeText.alpha = 1f;
+        noticeTimer = noticeSeconds;
+    }
 
     void Awake()
     {
@@ -56,6 +68,13 @@ public class HUDPanel : MonoBehaviour
                 if (batterySegments[i] != null)
                     batterySegments[i].color = i < filled ? (low ? segmentLow : segmentOn) : segmentOff;
             if (batteryCountText != null) batteryCountText.text = "x" + flashlight.Batteries;
+        }
+
+        if (noticeText != null && noticeTimer > 0f)
+        {
+            noticeTimer -= Time.deltaTime;
+            noticeText.alpha = Mathf.Clamp01(noticeTimer);   // fades in the last second
+            if (noticeTimer <= 0f) noticeText.text = "";
         }
 
         if (messageText != null) messageText.text = flashHud != null ? flashHud.CurrentMessage : "";

@@ -21,6 +21,21 @@ public class PowerEvent : MonoBehaviour
 
     bool started;
 
+    /// <summary>
+    /// For loading a checkpoint saved after the fuse: lights on at once, no sound, no sequence.
+    /// Hook it to ApplyOnLoad > When Power Restored. (The Warden and his voice have their own rows there.)
+    /// </summary>
+    public void RestoreInstant()
+    {
+        started = true;
+        if (treatmentDoor != null) treatmentDoor.Unlock();
+        if (hallLights != null)
+        {
+            hallLights.SetActive(true);
+            foreach (var l in hallLights.GetComponentsInChildren<Light>(true)) l.enabled = true;
+        }
+    }
+
     public void Restore()
     {
         if (started) return;
