@@ -179,6 +179,14 @@ public static class InventoryUIBuilder
                 reader.promptText.alignment = TextAlignmentOptions.Center;
             }
 
+            // Resident Evil style header above the page
+            Transform oldHeader = reader.panelRoot.transform.Find("FileHeader");
+            if (oldHeader != null) Object.DestroyImmediate(oldHeader.gameObject);
+            TextMeshProUGUI header = Text(reader.panelRoot.transform, "FileHeader", "RECOVERED DOCUMENT", 22,
+                                          new Color(0.6f, 0.58f, 0.5f, 1f), TextAlignmentOptions.Center,
+                                          new Vector2(0.3f, 0.955f), new Vector2(0.7f, 0.995f));
+            header.characterSpacing = 12f;
+
             PrefabUtility.SaveAsPrefabAsset(prefabRoot, PrefabPath);
             Debug.Log("RestyleReader: reader panel restyled in " + PrefabPath + ". Press Play and read a document.");
         }
