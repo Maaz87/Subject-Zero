@@ -10,8 +10,9 @@ using UnityEngine.Rendering;
 //  1. turns on dark fog,
 //  2. adds a Global Volume called HorrorLook using Assets/Art/Lighting/HorrorLook_Profile,
 //  3. dims the Directional Light to 0.1,
-//  4. adds ceiling lamps (a light + Noor's dirty lamp model) every few metres along the
-//     corridor and main hub floors, all under one object called HorrorLights_Auto.
+//  4. adds ceiling lamps (a light + Noor's dirty lamp model) every few metres:
+//     corridor = weak amber emergency lights, always on (under HorrorLights_Auto);
+//     main hub = cold ceiling lights placed under HallLighting, so they stay off until the fuse.
 // Running it again replaces HorrorLights_Auto, so it never doubles up.
 // Undo with Ctrl+Z (fog has to be switched off by hand in Window > Rendering > Lighting). Nothing is saved until you press Ctrl+S.
 public static class HorrorLightingPass
@@ -66,12 +67,26 @@ public static class HorrorLightingPass
         Undo.RegisterCreatedObjectUndo(root, "Lamps");
 
         GameObject lampPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(LampPrefabPath);
-        int lamps = 0;
 
+        // Story rule: before the fuse the power is out. The Hub's ceiling lights must stay dark
+        // until PowerEvent switches on the HallLighting object, so Hub lights go under HallLighting
+        // (PowerEvent turns every light under it on, one after another). If HallLighting is not
+        // found, Hub lights go under HorrorLights_Auto and are always on.
+        GameObject hallLighting = null;
+        foreach (GameObject g in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (g.name == "HallLighting" && g.scene.IsValid()) hallLighting = g;
+        if (hallLighting != null)
+        {
+            foreach (Transform child in hallLighting.GetComponentsInChildren<Transform>(true))
+                if (child != null && child.name.StartsWith("HubPower_Lamp_")) Undo.DestroyObjectImmediate(child.gameObject);
+        }
+
+        int lamps = 0;
         foreach (GameObject go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None))
         {
             if (!go.activeInHierarchy) continue;
             if (System.Array.IndexOf(FloorNames, go.name) < 0) continue;
+            bool isHub = go.name.StartsWith("Hub");
 
             Bounds b;
             Renderer r = go.GetComponent<Renderer>();
@@ -96,15 +111,32 @@ public static class HorrorLightingPass
                 RaycastHit hit;
                 if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.up, out hit, 10f)) ceilingY = hit.point.y;
 
-                GameObject lamp = new GameObject(go.name + "_Lamp_" + (i + 1));
-                lamp.transform.SetParent(root.transform);
+                GameObject lamp;
+                Light light;
+                if (isHub && hallLighting != null)
+                {
+                    // Hub: cold fluorescent ceiling lights that come back with the power.
+                    lamp = new GameObject("HubPower_Lamp_" + (i + 1));
+                    Undo.RegisterCreatedObjectUndo(lamp, "Lamp");
+                    lamp.transform.SetParent(hallLighting.transform);
+                    light = lamp.AddComponent<Light>();
+                    light.color = new Color(0.85f, 0.93f, 1f);
+                    light.intensity = 2.5f;
+                    light.range = 8f;
+                    light.enabled = false;   // PowerEvent turns it on
+                }
+                else
+                {
+                    // Corridor (and Hub if no HallLighting): weak amber emergency light, always on.
+                    lamp = new GameObject(go.name + "_Emergency_" + (i + 1));
+                    lamp.transform.SetParent(root.transform);
+                    light = lamp.AddComponent<Light>();
+                    light.color = new Color(1f, 0.6f, 0.3f);
+                    light.intensity = 1.1f;
+                    light.range = 5.5f;
+                }
                 lamp.transform.position = new Vector3(p.x, ceilingY - 0.35f, p.z);
-
-                Light light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.color = new Color(1f, 0.82f, 0.62f);   // dirty warm bulb
-                light.intensity = 2.2f;
-                light.range = 7f;
                 light.shadows = (i % 2 == 0) ? LightShadows.Soft : LightShadows.None;
 
                 if (i % 2 == 1)   // every second lamp flickers
