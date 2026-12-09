@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Makes the Warden talk: every few seconds he says one of his lines, never the same one twice in a row.
-/// Put it on the Warden with a 3D AudioSource. It only runs while the Warden is active,
-/// so he stays silent until PowerEvent switches him on. It does not change WardenAI.
+/// Put it on the Warden with a 3D AudioSource. He stays silent until the fuse is in
+/// (GameState.PowerRestored), then talks. It does not change WardenAI.
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class WardenVoice : MonoBehaviour
@@ -15,6 +15,7 @@ public class WardenVoice : MonoBehaviour
     AudioSource source;
     float timer;
     int last = -1;
+    bool powerWasOn;
 
     void Awake()
     {
@@ -29,6 +30,11 @@ public class WardenVoice : MonoBehaviour
     void Update()
     {
         if (lines == null || lines.Length == 0 || source == null) return;
+
+        // Silent until the fuse is inserted (story: the Warden only appears after PowerRestored).
+        bool powerOn = GameState.Instance != null && GameState.Instance.PowerRestored;
+        if (!powerOn) return;
+        if (!powerWasOn) { powerWasOn = true; timer = firstLineDelay; }
         if (source.isPlaying) return;
 
         timer -= Time.deltaTime;
