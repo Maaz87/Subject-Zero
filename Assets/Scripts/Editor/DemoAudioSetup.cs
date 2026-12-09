@@ -142,7 +142,23 @@ public static class DemoAudioSetup
             var clips = new List<AudioClip>();
             for (int i = 1; i < paths.Count; i++) clips.Add(AssetDatabase.LoadAssetAtPath<AudioClip>(paths[i]));
             v.lines = clips.ToArray();
+            v.enabled = false;   // silent until the fuse
             Mark(v);
+
+            // Visible wiring: PowerEvent > On Restored > WardenVoice.enabled = true
+            foreach (PowerEvent p in Object.FindObjectsByType<PowerEvent>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                bool already = false;
+                for (int i = 0; i < p.onRestored.GetPersistentEventCount(); i++)
+                    if (p.onRestored.GetPersistentTarget(i) == v && p.onRestored.GetPersistentMethodName(i) == "set_enabled") already = true;
+                if (already) continue;
+                Undo.RecordObject(p, "Wire Warden voice");
+                var setEnabled = (UnityEngine.Events.UnityAction<bool>)System.Delegate.CreateDelegate(
+                    typeof(UnityEngine.Events.UnityAction<bool>), v, "set_enabled");
+                UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(p.onRestored, setEnabled, true);
+                Mark(p);
+                Debug.Log("Hook Voice Lines: PowerEvent > On Restored now switches on WardenVoice.");
+            }
         }
         else Debug.LogWarning("Hook Voice Lines: Warden not found.");
 
