@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Placeholder battery HUD drawn with OnGUI: 4 segments for the charge and a spare battery count.
 /// It shows while the light is on, and for a few seconds after anything changes.
-/// Put it on the Player root next to FlashlightController. Swap it for a Canvas later.
+/// Put it on the Player root next to FlashlightController. The Canvas HUD (HUDPanel) draws it; OnGUI is only a fallback.
 /// </summary>
 public class FlashlightHUD : MonoBehaviour
 {
@@ -29,6 +29,11 @@ public class FlashlightHUD : MonoBehaviour
         flashlight.Message -= ShowMessage;
     }
 
+    /// <summary>True while the battery bar should be on screen. Read by HUDPanel.</summary>
+    public bool BarVisible => flashlight != null && flashlight.HasFlashlight && (flashlight.IsOn || showTimer > 0f);
+    /// <summary>The short hint to show ("" when none). Read by HUDPanel.</summary>
+    public string CurrentMessage => messageTimer > 0f ? message : "";
+
     void Poke() { showTimer = showSeconds; }
 
     void ShowMessage(string m)
@@ -46,6 +51,7 @@ public class FlashlightHUD : MonoBehaviour
 
     void OnGUI()
     {
+        if (HUDPanel.Instance != null) return;   // the Canvas HUD draws the battery bar
         if (flashlight == null || !flashlight.HasFlashlight) return;
 
         if (label == null)
