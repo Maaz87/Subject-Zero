@@ -79,6 +79,9 @@ public static class InventoryUIBuilder
             hud.messageText = Text(canvasGo.transform, "FlashlightHint", "", 28, TextMain, TextAlignmentOptions.Center,
                                    new Vector2(0.3f, 0.1f), new Vector2(0.7f, 0.15f));
 
+            hud.noticeText = Text(canvasGo.transform, "CheckpointNotice", "", 30, TextMain, TextAlignmentOptions.Right,
+                                  new Vector2(0.7f, 0.9f), new Vector2(0.97f, 0.96f));
+
             group.SetActive(false);
             PrefabUtility.SaveAsPrefabAsset(prefabRoot, PrefabPath);
             Debug.Log("Build HUD: HUDCanvas built inside " + PrefabPath + ". Press Play.");
