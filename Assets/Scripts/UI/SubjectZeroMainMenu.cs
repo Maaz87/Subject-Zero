@@ -12,7 +12,9 @@ public class SubjectZeroMainMenu : MonoBehaviour
     [Tooltip("Scene the Settings button opens. Leave empty to open the Settings Panel instead.")]
     public string settingsScene = "SettingsMenu";
     public string continuePrefsKey = "SZ_LastScene";
-    public bool requireSaveForContinue = false;
+    public bool requireSaveForContinue = false;          // (old, not used: Continue is always greyed out until a save exists)
+    [Tooltip("Ticked: hide Continue when there is no save. Unticked: show it greyed out.")]
+    public bool hideContinueWithoutSave = false;
 
     [Header("UI References (Drag & Drop from Hierarchy)")]
     [SerializeField] private GameObject mainMenuPanel;
@@ -61,7 +63,19 @@ public class SubjectZeroMainMenu : MonoBehaviour
 
     void Start()
     {
+        RefreshContinue();
         StartCoroutine(Intro());
+    }
+
+    /// <summary>Like real games: Continue only works once a checkpoint (or pause-menu save) exists.</summary>
+    public void RefreshContinue()
+    {
+        if (continueButton == null) return;
+        bool hasSave = SaveSystem.Exists();
+        if (hideContinueWithoutSave) { continueButton.gameObject.SetActive(hasSave); return; }
+        continueButton.interactable = hasSave;
+        foreach (var label in continueButton.GetComponentsInChildren<TMP_Text>(true))
+            label.alpha = hasSave ? 1f : 0.35f;
     }
 
     void OpenPanel(GameObject panel)
@@ -97,7 +111,6 @@ public class SubjectZeroMainMenu : MonoBehaviour
         if (loading) return;
         // Load the last checkpoint / pause-menu save; with no save, start a new game.
         if (SaveSystem.Exists()) StartCoroutine(ContinueRoutine());
-        else StartNewGame();
     }
 
     IEnumerator ContinueRoutine()

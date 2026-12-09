@@ -1779,6 +1779,7 @@ MonoBehaviour:
   settingsScene: SettingsMenu
   continuePrefsKey: SZ_LastScene
   requireSaveForContinue: 0
+  hideContinueWithoutSave: 1
   mainMenuPanel: {fileID: 1147153769}
   settingsPanel: {fileID: 1668643962}
   creditsPanel: {fileID: 1582780546}
