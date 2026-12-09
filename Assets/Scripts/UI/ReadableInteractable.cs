@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// A document the player reads (the consent form, the chart, the register, the rules board).
 /// Press E to open a paper panel with the text; look and movement lock; E or Esc closes it.
-/// Paste the exact locked story text into Body. The panel is drawn with OnGUI for now.
+/// Paste the exact locked story text into Body. Shown on the Canvas ReaderPanel; OnGUI is only a fallback.
 /// </summary>
 public class ReadableInteractable : MonoBehaviour, IInteractable, IPromptOptions
 {
@@ -30,6 +30,25 @@ public class ReadableInteractable : MonoBehaviour, IInteractable, IPromptOptions
     public void Interact(Interactor who)
     {
         if (openOne != null) return;
+
+        // Use the Canvas + TextMeshPro reader panel (in the GameSystems prefab) when it exists.
+        // The empty id means FragmentInventory is not touched here (DocumentFragment still does that).
+        if (ReaderPanel.Instance != null)
+        {
+            if (ReaderPanel.Instance.IsOpen) return;
+            ReaderPanel.Instance.Show("", title, body, null);
+            // Put it in the inventory's Documents list (Add ignores duplicates).
+            var fragment = GetComponent<DocumentFragment>();
+            if (fragment != null) fragment.Collect();
+            if (!hasRead)
+            {
+                hasRead = true;
+                onFirstRead?.Invoke();
+            }
+            return;
+        }
+
+        // Fallback: old OnGUI panel, only used if the GameSystems prefab is missing.
         openOne = this;
         openedFrame = Time.frameCount;
 

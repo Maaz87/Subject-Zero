@@ -21,17 +21,15 @@ namespace SubjectZero.UI
         {
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
+                Destroy(this);   // remove only the extra PauseMenu component, never its Canvas or GameSystems
                 return;
             }
             Instance = this;
 
+            // The pause menu is the Canvas in the GameSystems prefab (PauseCanvas > Backdrop with
+            // Resume / Save / Main Menu buttons wired in OnClick). It starts hidden.
             if (pauseRoot != null)
                 pauseRoot.SetActive(false);
-
-            var canvas = GetComponent<Canvas>();
-            if (canvas != null)
-                canvas.enabled = false;
         }
 
         private void Update()
@@ -85,6 +83,13 @@ namespace SubjectZero.UI
         {
             Time.timeScale = paused ? 0f : 1f;
 
+            if (pauseRoot != null)
+            {
+                pauseRoot.SetActive(paused);
+                if (paused) EnsureEventSystem();   // the buttons need an EventSystem to be clickable
+            }
+            if (statusText != null) statusText.text = "";
+
             Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = paused;
 
@@ -103,6 +108,7 @@ namespace SubjectZero.UI
         {
             SaveSystem.Save("manual_pause");
             fallbackStatus = "Game Saved!";
+            if (statusText != null) statusText.text = fallbackStatus;
             fallbackStatusUntil = Time.unscaledTime + 2f;
         }
 
@@ -120,9 +126,18 @@ namespace SubjectZero.UI
         }
 
 
+        private static void EnsureEventSystem()
+        {
+            if (UnityEngine.EventSystems.EventSystem.current != null) return;
+            var es = new GameObject("EventSystem");
+            es.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+        }
+
+        // Old OnGUI menu: only used if the Canvas (pauseRoot) is missing.
         private void OnGUI()
         {
-            if (!isPaused) return;
+            if (!isPaused || pauseRoot != null) return;
 
             GUI.depth = -100;
             GUI.color = new Color(0.04f, 0.04f, 0.06f, 0.85f);
