@@ -22,6 +22,72 @@ public static class InventoryUIBuilder
     static readonly Color TextMain = new Color(0.86f, 0.83f, 0.74f);
     static readonly Color TextDim = new Color(0.55f, 0.53f, 0.47f);
 
+    // Menu: Tools > Hollowmere > Build HUD
+    // Builds HUDCanvas inside the GameSystems prefab: crosshair Image, prompt TextMeshPro,
+    // battery bar (4 Images + count text) and a hint text. HUDPanel only reads values into them.
+    [MenuItem("Tools/Hollowmere/Build HUD")]
+    static void BuildHud()
+    {
+        GameObject prefabRoot = PrefabUtility.LoadPrefabContents(PrefabPath);
+        try
+        {
+            Transform old = prefabRoot.transform.Find("HUDCanvas");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            GameObject canvasGo = new GameObject("HUDCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            canvasGo.transform.SetParent(prefabRoot.transform, false);
+            Canvas canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;   // below the reader, inventory and pause menu
+            CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            HUDPanel hud = canvasGo.AddComponent<HUDPanel>();
+
+            // Crosshair: a small dot in the middle
+            GameObject dot = new GameObject("Crosshair", typeof(RectTransform), typeof(Image));
+            dot.transform.SetParent(canvasGo.transform, false);
+            RectTransform drt = dot.GetComponent<RectTransform>();
+            drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f);
+            drt.sizeDelta = new Vector2(6f, 6f);
+            hud.crosshair = dot.GetComponent<Image>();
+            hud.crosshair.color = new Color(1f, 1f, 1f, 0.6f);
+            hud.crosshair.raycastTarget = false;
+
+            hud.promptText = Text(canvasGo.transform, "PromptText", "", 30, TextMain, TextAlignmentOptions.Center,
+                                  new Vector2(0.3f, 0.40f), new Vector2(0.7f, 0.46f));
+
+            // Battery bar, bottom-left
+            GameObject group = new GameObject("BatteryGroup", typeof(RectTransform));
+            group.transform.SetParent(canvasGo.transform, false);
+            Stretch(group.GetComponent<RectTransform>(), new Vector2(0.02f, 0.03f), new Vector2(0.2f, 0.07f));
+            hud.batterySegments = new Image[4];
+            for (int i = 0; i < 4; i++)
+            {
+                GameObject seg = Panel(group.transform, "Segment_" + (i + 1), Color.white,
+                                       new Vector2(i * 0.17f, 0.25f), new Vector2(i * 0.17f + 0.14f, 0.75f));
+                hud.batterySegments[i] = seg.GetComponent<Image>();
+                hud.batterySegments[i].raycastTarget = false;
+            }
+            hud.batteryCountText = Text(group.transform, "BatteryCount", "x0", 28, TextMain, TextAlignmentOptions.Left,
+                                        new Vector2(0.7f, 0f), new Vector2(1f, 1f));
+            hud.batteryGroup = group;
+
+            hud.messageText = Text(canvasGo.transform, "FlashlightHint", "", 28, TextMain, TextAlignmentOptions.Center,
+                                   new Vector2(0.3f, 0.1f), new Vector2(0.7f, 0.15f));
+
+            group.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(prefabRoot, PrefabPath);
+            Debug.Log("Build HUD: HUDCanvas built inside " + PrefabPath + ". Press Play.");
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(prefabRoot);
+        }
+    }
+
     [MenuItem("Tools/Hollowmere/Build Inventory UI")]
     static void Build()
     {

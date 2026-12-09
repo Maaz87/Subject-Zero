@@ -6,7 +6,7 @@ using UnityEngine;
 /// calls Interact when E is pressed. Walls block the ray, so you cannot interact through them.
 /// Prompt style: key only ("[E]"), except the word is shown for the first few uses of each kind of
 /// action (teachCount) and always for states that need it (IPromptOptions.AlwaysShowWord).
-/// The prompt and crosshair use OnGUI for now: swap them for a Canvas later.
+/// The prompt and crosshair are shown by the Canvas HUD (HUDPanel). OnGUI below is only a fallback.
 /// </summary>
 [RequireComponent(typeof(PlayerInputs))]
 public class Interactor : MonoBehaviour
@@ -64,11 +64,22 @@ public class Interactor : MonoBehaviour
         return n < teachCount;
     }
 
+    /// <summary>The prompt text to show under the crosshair ("" when there is nothing to use). Read by HUDPanel.</summary>
+    public string PromptText
+    {
+        get
+        {
+            if (current == null || string.IsNullOrEmpty(current.Prompt)) return "";
+            return ShowWord() ? "[E]  " + current.Prompt : "[E]";
+        }
+    }
+
     /// <summary>Call this on a new game to teach the prompts again.</summary>
     public void ResetTeaching() { uses.Clear(); }
 
     void OnGUI()
     {
+        if (HUDPanel.Instance != null) return;   // the Canvas HUD draws the crosshair and prompt
         float cx = Screen.width * 0.5f;
         float cy = Screen.height * 0.5f;
 
