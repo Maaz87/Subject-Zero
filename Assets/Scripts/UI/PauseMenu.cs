@@ -57,6 +57,8 @@ namespace SubjectZero.UI
         private bool CanTogglePause()
         {
             if (SceneManager.GetActiveScene().buildIndex == 0) return false;
+            // Only pause in gameplay scenes (not the main menu or the settings scene).
+            if (!isPaused && FindFirstObjectByType<PlayerMove>() == null) return false;
 
             if (!isPaused)
             {
@@ -112,10 +114,14 @@ namespace SubjectZero.UI
             fallbackStatusUntil = Time.unscaledTime + 2f;
         }
 
-                public void ReturnToMainMenu()
+        public void ReturnToMainMenu()
         {
             isPaused = false;
             Time.timeScale = 1f;
+            // Hide the pause Canvas first: it lives on GameSystems, which survives the scene change,
+            // so without this it stayed on screen over the main menu.
+            if (pauseRoot != null) pauseRoot.SetActive(false);
+            if (statusText != null) statusText.text = "";
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
