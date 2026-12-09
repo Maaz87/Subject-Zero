@@ -99,6 +99,58 @@ public static class DemoAudioSetup
         Debug.Log("DemoAudioSetup done:\n- " + string.Join("\n- ", report) + "\nCtrl+Z to undo, Ctrl+S to keep.");
     }
 
+    // Menu: Tools > Hollowmere > Hook Voice Lines
+    // Run AFTER Split Selected Voice Clip on Assets/Audio/Voice/Lines.mp3.
+    // Line_01 = "Cal?" (C-3) -> the C3-Trigger-Zone AudioSource.
+    // Line_02 and later = Warden lines -> a WardenVoice on the Warden (3D AudioSource added if needed).
+    [MenuItem("Tools/Hollowmere/Hook Voice Lines")]
+    static void HookVoice()
+    {
+        string dir = "Assets/Audio/Voice/Lines";
+        string[] guids = AssetDatabase.FindAssets("t:AudioClip Line_", new[] { dir });
+        var paths = new List<string>();
+        foreach (string g in guids) paths.Add(AssetDatabase.GUIDToAssetPath(g));
+        paths.Sort();
+        if (paths.Count < 2) { Debug.LogError("Hook Voice Lines: split Assets/Audio/Voice/Lines.mp3 first (Tools > Hollowmere > Split Selected Voice Clip)."); return; }
+
+        Undo.SetCurrentGroupName("Hook Voice Lines");
+        int group = Undo.GetCurrentGroup();
+
+        GameObject c3 = Find("C3-Trigger-Zone");
+        if (c3 != null && c3.GetComponent<AudioSource>() != null)
+        {
+            AudioSource s = c3.GetComponent<AudioSource>();
+            Undo.RecordObject(s, "C-3 voice");
+            s.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(paths[0]);
+            s.playOnAwake = false;
+            s.loop = false;
+            s.spatialBlend = 0.5f;
+        }
+        else Debug.LogWarning("Hook Voice Lines: C3-Trigger-Zone or its AudioSource not found.");
+
+        GameObject warden = Find("Warden");
+        if (warden != null)
+        {
+            AudioSource src = warden.GetComponent<AudioSource>();
+            if (src == null) src = Source(warden, null, 1f, 25f, false, false);
+            Undo.RecordObject(src, "Warden voice");
+            src.spatialBlend = 1f;
+            src.maxDistance = 25f;
+            WardenVoice v = warden.GetComponent<WardenVoice>();
+            if (v == null) v = Undo.AddComponent<WardenVoice>(warden);
+            Undo.RecordObject(v, "Warden lines");
+            var clips = new List<AudioClip>();
+            for (int i = 1; i < paths.Count; i++) clips.Add(AssetDatabase.LoadAssetAtPath<AudioClip>(paths[i]));
+            v.lines = clips.ToArray();
+            Mark(v);
+        }
+        else Debug.LogWarning("Hook Voice Lines: Warden not found.");
+
+        Undo.CollapseUndoOperations(group);
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        Debug.Log("Hook Voice Lines: Cal? = " + System.IO.Path.GetFileName(paths[0]) + ", Warden lines = " + (paths.Count - 1) + ". Ctrl+S to keep.");
+    }
+
     static void SetTriggerClip(string objectName, AudioClip clip, float spatial, List<string> report)
     {
         GameObject go = Find(objectName);
