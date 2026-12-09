@@ -94,6 +94,22 @@ public static class DemoDocumentsSetup
             "<i>Callum Reid — 11 Sept 1990</i>\n\n" +
             "<color=#1F3A6B>S. Vance: \"Asked three times. Same answer.\"</color>");
 
+        // Bible: the REC. key hangs on the Hub key board (the only key on it).
+        // Moved to the front (+Z, the Hub entry side) of the key board, a little right of centre.
+        GameObject key = Find("REC_Key");
+        GameObject board = Find("Key board");
+        if (key != null && board != null)
+        {
+            Renderer br = board.GetComponentInChildren<Renderer>();
+            if (br != null)
+            {
+                Undo.RecordObject(key.transform, "Move REC key");
+                Bounds b = br.bounds;
+                key.transform.position = new Vector3(b.center.x + 0.3f, b.center.y, b.max.z + 0.04f);
+                Debug.Log("DemoDocumentsSetup: REC_Key moved to the Key board at " + key.transform.position);
+            }
+        }
+
         Undo.CollapseUndoOperations(group);
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
         Debug.Log("DemoDocumentsSetup: set up " + done + " documents. Ctrl+Z to undo, Ctrl+S to keep.");
