@@ -8,7 +8,9 @@ using TMPro;
 public class SubjectZeroMainMenu : MonoBehaviour
 {
     [Header("Scenes")]
-    public string newGameScene = "Ward_TwoRooms";
+    public string newGameScene = "Level_Demo";
+    [Tooltip("Scene the Settings button opens. Leave empty to open the Settings Panel instead.")]
+    public string settingsScene = "SettingsMenu";
     public string continuePrefsKey = "SZ_LastScene";
     public bool requireSaveForContinue = false;
 
@@ -46,7 +48,7 @@ public class SubjectZeroMainMenu : MonoBehaviour
         // Hook up buttons
         if (newGameButton != null) newGameButton.onClick.AddListener(StartNewGame);
         if (continueButton != null) continueButton.onClick.AddListener(ContinueGame);
-        if (settingsButton != null) settingsButton.onClick.AddListener(() => OpenPanel(settingsPanel));
+        if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
         if (creditsButton != null) creditsButton.onClick.AddListener(() => OpenPanel(creditsPanel));
         if (exitButton != null) exitButton.onClick.AddListener(QuitGame);
 
@@ -78,15 +80,38 @@ public class SubjectZeroMainMenu : MonoBehaviour
         if (menuGroup != null) menuGroup.interactable = true;
     }
 
+    void OpenSettings()
+    {
+        if (!string.IsNullOrEmpty(settingsScene)) StartCoroutine(LoadScene(settingsScene));
+        else OpenPanel(settingsPanel);
+    }
+
     void StartNewGame()
     {
+        SaveSystem.NewGame();   // clear the old save and progress (key, fuse, power, documents)
         StartCoroutine(LoadScene(newGameScene));
     }
 
     void ContinueGame()
     {
         if (loading) return;
-        StartCoroutine(LoadScene(PlayerPrefs.GetString(continuePrefsKey, newGameScene)));
+        // Load the last checkpoint / pause-menu save; with no save, start a new game.
+        if (SaveSystem.Exists()) StartCoroutine(ContinueRoutine());
+        else StartNewGame();
+    }
+
+    IEnumerator ContinueRoutine()
+    {
+        loading = true;
+        if (menuGroup != null) menuGroup.interactable = false;
+        if (fadeGroup != null) fadeGroup.alpha = 1f;
+        yield return new WaitForSecondsRealtime(0.9f);
+        if (!SaveSystem.Continue())
+        {
+            loading = false;
+            SaveSystem.NewGame();
+            StartCoroutine(LoadScene(newGameScene));
+        }
     }
 
     void QuitGame()
