@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The in-game HUD on a Canvas (built by Tools > Hollowmere > Build HUD inside the GameSystems prefab):
+/// The in-game HUD on a Canvas (inside the GameSystems prefab):
 /// the crosshair dot, the "[E] Take key" prompt, the 4-segment battery bar with the spare count,
 /// and short flashlight hints ("Not needed yet"). It only reads values from Interactor and FlashlightHUD
 /// and turns the Canvas objects on and off; how everything looks is set in the Inspector.
@@ -20,6 +20,8 @@ public class HUDPanel : MonoBehaviour
     public TextMeshProUGUI batteryCountText;
     public TextMeshProUGUI messageText;
     public TextMeshProUGUI noticeText;         // "Checkpoint", top-right
+    public GameObject holdPrompt;              // wake-up "Hold [E]" group (text + bar)
+    public Image holdFill;                     // the bar, Image Type = Filled
     public float noticeSeconds = 2.5f;
 
     [Header("Colours")]
@@ -31,6 +33,13 @@ public class HUDPanel : MonoBehaviour
     FlashlightHUD flashHud;
     FlashlightController flashlight;
     float noticeTimer;
+
+    /// <summary>Shows the wake-up "Hold [E]" prompt with the bar at progress (0..1). Negative hides it.</summary>
+    public void SetHold(float progress)
+    {
+        if (holdPrompt != null) holdPrompt.SetActive(progress >= 0f);
+        if (holdFill != null && progress >= 0f) holdFill.fillAmount = Mathf.Clamp01(progress);
+    }
 
     /// <summary>Shows a short notice top-right (for example "Checkpoint"). Can be called from a UnityEvent.</summary>
     public void ShowNotice(string text)

@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using UnityEngine.Playables;
 
 /// <summary>
 /// The wake-up: the player hangs upside down, holds E to break the strap, falls, and the emergency lamp dies.
@@ -9,6 +11,8 @@ using UnityEngine.InputSystem;
 ///   - optional trigger "Jolt" that plays a small shake.
 /// In the "Free" clip add two Animation Events: OnLanded (at the moment of the thud) and OnFreed (at the end).
 /// The black fade-in at the start comes from ScreenFader.
+/// The "Hold [E]" prompt and bar are on the HUD Canvas (HUDPanel). The events below are for the Inspector:
+/// add sounds, lights or a Timeline (Release Timeline) without touching code.
 /// </summary>
 [RequireComponent(typeof(Animator))]
 public class OpeningSequence : MonoBehaviour
@@ -23,6 +27,14 @@ public class OpeningSequence : MonoBehaviour
     public AudioSource creakSound;
     public AudioSource snapSound;
     public AudioSource thudSound;
+
+    [Header("Events (Inspector)")]
+    public UnityEvent onStruggle;                   // every quarter of the bar (a jolt)
+    public UnityEvent onReleased;                   // the strap snaps
+    public UnityEvent onLanded;                     // hits the floor
+    public UnityEvent onFreedEvent;                 // control returns
+    [Tooltip("Optional: a Timeline played when the strap snaps (camera shake, sounds, lamp).")]
+    public PlayableDirector releaseTimeline;
 
     [Header("Testing")]
     public bool skipWithBackspace = true;
@@ -101,17 +113,22 @@ public class OpeningSequence : MonoBehaviour
             lastJolt = quarter;
             if (hasJolt) anim.SetTrigger("Jolt");
             if (creakSound != null) creakSound.Play();
+            onStruggle?.Invoke();
         }
         if (progress < 0.25f) lastJolt = 0f;
 
+        if (HUDPanel.Instance != null) HUDPanel.Instance.SetHold(progress);
         if (progress >= 1f) Release();
     }
 
     void Release()
     {
         freed = true;
+        if (HUDPanel.Instance != null) HUDPanel.Instance.SetHold(-1f);
         if (snapSound != null) snapSound.Play();
         anim.SetTrigger("Free");
+        if (releaseTimeline != null) releaseTimeline.Play();
+        onReleased?.Invoke();
     }
 
     // ---- called by Animation Events inside the "Free" clip ----
@@ -120,17 +137,20 @@ public class OpeningSequence : MonoBehaviour
     {
         if (thudSound != null) thudSound.Play();
         if (emergencyLamp != null) emergencyLamp.Kill();
+        onLanded?.Invoke();
     }
 
     public void OnFreed()
     {
         finished = true;
         Lock(false);
+        onFreedEvent?.Invoke();
     }
 
     void OnGUI()
     {
         if (freed || delay > 0f) return;
+        if (HUDPanel.Instance != null && HUDPanel.Instance.holdPrompt != null) return;   // the Canvas shows it
 
         if (style == null)
             style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 24 };

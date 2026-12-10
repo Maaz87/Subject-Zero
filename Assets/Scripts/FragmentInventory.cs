@@ -48,6 +48,8 @@ public class FragmentInventory : MonoBehaviour
         fragments.Add(new Fragment { id = id, title = title, body = body });
         notice = "Fragment added: " + title;
         noticeTimer = 3f;
+        // Canvas HUD shows the notice when it exists (the OnGUI line below is only a fallback)
+        if (HUDPanel.Instance != null) { HUDPanel.Instance.ShowNotice("Document added: " + title); noticeTimer = 0f; }
         Changed?.Invoke();
     }
 
@@ -59,6 +61,17 @@ public class FragmentInventory : MonoBehaviour
 
         if (!open)
         {
+            // The Canvas inventory is the documents screen: Tab opens it (on the Documents list).
+            if (InventoryPanel.Instance != null)
+            {
+                if (kb.tabKey.wasPressedThisFrame && !InventoryPanel.Instance.IsOpen && InventoryPanel.Instance.ClosedFrame != Time.frameCount)
+                {
+                    RefreshPlayerRefs();
+                    bool readerOpen = ReaderPanel.Instance != null && ReaderPanel.Instance.IsOpen;
+                    if (look != null && look.lookEnabled && !readerOpen) InventoryPanel.Instance.Open();
+                }
+                return;
+            }
             if (kb.tabKey.wasPressedThisFrame && fragments.Count > 0)
             {
                 RefreshPlayerRefs();

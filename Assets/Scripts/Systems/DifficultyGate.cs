@@ -17,6 +17,8 @@ public class DifficultyGate : MonoBehaviour
     {
         if (Instance == null)
             Instance = this;
+        // Use the difficulty chosen in Settings (0 Easy, 1 Normal, 2 Hard = Nightmare).
+        currentDifficulty = (DifficultyLevel)Mathf.Clamp(SubjectZeroSettings.Difficulty, 0, 2);
     }
 
     private void Start()

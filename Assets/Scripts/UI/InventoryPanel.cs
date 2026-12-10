@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 
 /// <summary>
-/// The inventory screen (Canvas + TextMeshPro, built by Tools > Hollowmere > Build Inventory UI
+/// The inventory screen (Canvas + TextMeshPro,
 /// inside the GameSystems prefab). It does not change any pickup script: it reads what the player
 /// has from FlashlightController, GameState and FragmentInventory.
 ///   I            open / close
@@ -23,10 +23,12 @@ public class InventoryPanel : MonoBehaviour
     public TextMeshProUGUI documentsText;      // list of documents found
     public TextMeshProUGUI toastText;          // "Picked up: ..." message
 
+    public static InventoryPanel Instance { get; private set; }
     public bool IsOpen => isOpen;
 
     bool isOpen;
     int openedFrame;
+    public int ClosedFrame { get; private set; } = -1;
     int selectedDoc;
     float toastTimer;
 
@@ -43,6 +45,7 @@ public class InventoryPanel : MonoBehaviour
 
     void Awake()
     {
+        Instance = this;
         if (root != null) root.SetActive(false);
         if (toastText != null) toastText.text = "";
     }
@@ -80,7 +83,7 @@ public class InventoryPanel : MonoBehaviour
 
         if (Time.frameCount <= openedFrame + 1) return;   // ignore the press that opened it
 
-        if (kb.iKey.wasPressedThisFrame) { Close(); return; }   // Esc is left to the pause menu
+        if (kb.iKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) { Close(); return; }   // Esc is left to the pause menu
 
         int docCount = Docs().Count;
         if (docCount > 0)
@@ -107,6 +110,7 @@ public class InventoryPanel : MonoBehaviour
     public void Close()
     {
         isOpen = false;
+        ClosedFrame = Time.frameCount;
         if (root != null) root.SetActive(false);
         SetPlayerLocked(false);
         Cursor.lockState = CursorLockMode.Locked;

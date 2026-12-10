@@ -22,6 +22,7 @@ public class SaveData
     public bool hasRecKey;
     public bool hasFuse;
     public bool powerRestored;
+    public List<string> collected = new List<string>();   // one-off pickups already taken
 
     public PlayerSnapshot player = new PlayerSnapshot();
     public float corruption;

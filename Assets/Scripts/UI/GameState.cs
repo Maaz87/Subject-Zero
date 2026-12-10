@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -13,6 +14,12 @@ public class GameState : MonoBehaviour
     public bool HasRecKey;
     public bool HasFuse;
     public bool PowerRestored;
+
+    [Tooltip("Ids of one-off pickups already taken (batteries, flashlight). Saved, so they don't come back on Continue.")]
+    public List<string> collected = new List<string>();
+
+    public bool IsCollected(string id) { return !string.IsNullOrEmpty(id) && collected.Contains(id); }
+    public void MarkCollected(string id) { if (!string.IsNullOrEmpty(id) && !collected.Contains(id)) collected.Add(id); }
 
     public UnityEvent onRecKeyTaken;
     public UnityEvent onFuseTaken;
