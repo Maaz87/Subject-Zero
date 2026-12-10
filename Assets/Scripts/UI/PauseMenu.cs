@@ -63,7 +63,7 @@ namespace SubjectZero.UI
             if (!isPaused)
             {
                 if (Time.timeScale == 0f) return false;
-                if (ReaderPanel.Instance != null && ReaderPanel.Instance.IsOpen) return false;
+                if (PlayerState.UIOpen) return false;   // the reader or the inventory is open
             }
 
             return true;

@@ -759,7 +759,6 @@ GameObject:
   - component: {fileID: 3702082007715209258}
   - component: {fileID: 4095937793376587041}
   - component: {fileID: 3943818752850015314}
-  - component: {fileID: 5865143217599999697}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -963,20 +962,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SubjectZero.UI.PauseMenu
   pauseRoot: {fileID: 2578584627688661270}
   statusText: {fileID: 1096320321063471577}
---- !u!114 &5865143217599999697
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 896360627827292230}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cb99574bad9d9cc4f8d5653bc507b796, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DifficultyGate
-  currentDifficulty: 1
-  enableOnlyOnNightmare: 0
 --- !u!1 &907261322174430809
 GameObject:
   m_ObjectHideFlags: 0

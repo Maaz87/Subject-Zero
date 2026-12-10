@@ -61,7 +61,6 @@ public class SettingsPanel : MonoBehaviour
     public void SetDifficulty(int level)
     {
         SubjectZeroSettings.Difficulty = level;
-        if (DifficultyGate.Instance != null) DifficultyGate.Instance.currentDifficulty = (DifficultyGate.DifficultyLevel)Mathf.Clamp(level, 0, 2);
         PlayerPrefs.Save();
     }
 

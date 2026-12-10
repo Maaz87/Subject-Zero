@@ -40,6 +40,8 @@ public class PlayerMove : MonoBehaviour
 
     void Update()
     {
+        if (!controller.enabled) return;   // switched off while hiding in a locker
+
         Vector2 wishInput = moveEnabled ? input.Move : Vector2.zero;
 
         // Sprint only while moving forward.
