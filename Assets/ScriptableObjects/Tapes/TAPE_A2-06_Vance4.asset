@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A2-06_Vance4
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A2-6
+  tapeTitle: "S.V. \u2014 Notes \u2014 Tape 4."
+  audioClip: {fileID: 8300000, guid: 4c4c529ee0dd0714b974f0ff5d2af659, type: 3}
+  cues:
+  - startTime: 0.6
+    duration: 2.1
+    speaker: Vance
+    line: Tape four.
+  - startTime: 2.75
+    duration: 6.85
+    speaker: Vance
+    line: "Subject One slept tonight \u2014 properly, for the first time in weeks."
+  - startTime: 9.66
+    duration: 3.42
+    speaker: Vance
+    line: I sat with her until she did.
+  - startTime: 13.78
+    duration: 5.1
+    speaker: Vance
+    line: People ask whether I mean to cure the violence or the person.
+  - startTime: 18.94
+    duration: 3.37
+    speaker: Vance
+    line: I tell them there's no difference.
+  - startTime: 22.35
+    duration: 3.84
+    speaker: Vance
+    line: Nobody is violent all the way through.
+  - startTime: 26.25
+    duration: 8.31
+    speaker: Vance
+    line: "There is one part that carries everything the rest of them cannot bear
+      \u2014 and we expect them to carry it anyway."
+  - startTime: 35.26
+    duration: 2.62
+    speaker: Vance
+    line: I don't believe that.
+  - startTime: 37.93
+    duration: 1.98
+    speaker: Vance
+    line: I won't.
+  - startTime: 40.62
+    duration: 2.66
+    speaker: Vance
+    line: Take that part away.
+  - startTime: 43.32
+    duration: 2.01
+    speaker: Vance
+    line: Hold it.
+  - startTime: 45.38
+    duration: 2.97
+    speaker: Vance
+    line: And what is left is whole.
+  - startTime: 48.96
+    duration: 4.05
+    speaker: Vance
+    line: A person with nothing left to answer for.
+  - startTime: 53.71
+    duration: 2.94
+    speaker: Vance
+    line: We call that one Zero.
+  - startTime: 56.7
+    duration: 3.34
+    speaker: Vance
+    line: It is the kindest word I have.
+  addToJournal: 1
