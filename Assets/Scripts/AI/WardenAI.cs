@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 
 /// <summary>
 /// The Warden: patrols a waypoint loop, investigates the player's flashlight beam, hunts when the beam hits
@@ -35,6 +36,13 @@ public class WardenAI : MonoBehaviour
     public float catchRange = 1.2f;
     public float searchSeconds = 6f;
     public float waitAtWaypoint = 1.5f;
+
+    [Header("Events (hook voice lines, sounds, lights here in the Inspector)")]
+    public UnityEvent onBeamNoticed;         // starts investigating your flashlight beam
+    public UnityEvent onSpotted;             // starts hunting you
+    public UnityEvent onLostYou;             // starts searching where he last saw you
+    public UnityEvent onGaveUp;              // goes back to patrol after searching
+    public UnityEvent onCaught;              // catches you
 
     enum State { Patrol, Investigate, Hunt, Search, Caught }
     State state;
@@ -154,7 +162,7 @@ public class WardenAI : MonoBehaviour
                 if (BeamOnFace() || CloseSight()) { EnterHunt(); break; }
                 if (BeamSeen()) { EnterInvestigate(); break; }
                 timer -= Time.deltaTime;
-                if (timer <= 0f) EnterPatrol(NearestWaypoint());
+                if (timer <= 0f) { onGaveUp?.Invoke(); EnterPatrol(NearestWaypoint()); }
                 break;
         }
     }
@@ -196,6 +204,7 @@ public class WardenAI : MonoBehaviour
 
     void EnterInvestigate()
     {
+        if (state != State.Investigate) onBeamNoticed?.Invoke();
         state = State.Investigate;
         agent.speed = investigateSpeed;
         lastSeen = player.position;
@@ -204,6 +213,7 @@ public class WardenAI : MonoBehaviour
 
     void EnterHunt()
     {
+        if (state != State.Hunt) onSpotted?.Invoke();
         state = State.Hunt;
         agent.speed = huntSpeed;
         lostTimer = 0f;
@@ -211,6 +221,7 @@ public class WardenAI : MonoBehaviour
 
     void EnterSearch()
     {
+        if (state != State.Search) onLostYou?.Invoke();
         state = State.Search;
         agent.speed = patrolSpeed;
         agent.SetDestination(lastSeen);
@@ -233,6 +244,7 @@ public class WardenAI : MonoBehaviour
     {
         state = State.Caught;
         agent.isStopped = true;
+        onCaught?.Invoke();
 
         // Turn toward player and trigger Attack animation
         if (player != null)

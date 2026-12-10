@@ -20,6 +20,8 @@ public class HUDPanel : MonoBehaviour
     public TextMeshProUGUI batteryCountText;
     public TextMeshProUGUI messageText;
     public TextMeshProUGUI noticeText;         // "Checkpoint", top-right
+    public GameObject holdPrompt;              // wake-up "Hold [E]" group (text + bar)
+    public Image holdFill;                     // the bar, Image Type = Filled
     public float noticeSeconds = 2.5f;
 
     [Header("Colours")]
@@ -31,6 +33,13 @@ public class HUDPanel : MonoBehaviour
     FlashlightHUD flashHud;
     FlashlightController flashlight;
     float noticeTimer;
+
+    /// <summary>Shows the wake-up "Hold [E]" prompt with the bar at progress (0..1). Negative hides it.</summary>
+    public void SetHold(float progress)
+    {
+        if (holdPrompt != null) holdPrompt.SetActive(progress >= 0f);
+        if (holdFill != null && progress >= 0f) holdFill.fillAmount = Mathf.Clamp01(progress);
+    }
 
     /// <summary>Shows a short notice top-right (for example "Checkpoint"). Can be called from a UnityEvent.</summary>
     public void ShowNotice(string text)

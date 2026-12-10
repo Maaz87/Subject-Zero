@@ -26,6 +26,27 @@ public class WardenVoice : MonoBehaviour
         source = GetComponent<AudioSource>();
     }
 
+    /// <summary>Says this line now (cuts off the current one). Hook it to WardenAI's events in the Inspector,
+    /// e.g. On Beam Noticed > WardenVoice.Say (Line_04). Does nothing while this component is unticked.</summary>
+    public void Say(AudioClip clip)
+    {
+        if (!isActiveAndEnabled || clip == null || source == null) return;
+        source.Stop();
+        source.clip = clip;
+        source.Play();
+        timer = Random.Range(secondsBetween.x, secondsBetween.y);   // no random line right after
+    }
+
+    /// <summary>Says a random line from Lines now.</summary>
+    public void SayRandom()
+    {
+        if (lines == null || lines.Length == 0) return;
+        int i = Random.Range(0, lines.Length);
+        if (lines.Length > 1 && i == last) i = (i + 1) % lines.Length;
+        last = i;
+        Say(lines[i]);
+    }
+
     void OnEnable()
     {
         timer = firstLineDelay;

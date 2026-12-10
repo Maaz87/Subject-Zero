@@ -57,7 +57,7 @@ public class SubjectZeroMainMenu : MonoBehaviour
         if (ambientLoop != null)
         {
             var amb = gameObject.AddComponent<AudioSource>();
-            amb.clip = ambientLoop; amb.loop = true; amb.volume = 0.5f; amb.Play();
+            amb.clip = ambientLoop; amb.loop = true; amb.volume = SubjectZeroSettings.Music / 100f; amb.Play();
         }
     }
 

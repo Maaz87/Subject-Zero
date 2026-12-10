@@ -43,6 +43,7 @@ public static class SaveSystem
             data.hasRecKey = gs.HasRecKey;
             data.hasFuse = gs.HasFuse;
             data.powerRestored = gs.PowerRestored;
+            data.collected = new List<string>(gs.collected);
         }
 
         var snap = CapturePlayer();
@@ -78,6 +79,7 @@ public static class SaveSystem
             gs.HasRecKey = d.hasRecKey;
             gs.HasFuse = d.hasFuse;
             gs.PowerRestored = d.powerRestored;
+            gs.collected = d.collected != null ? new List<string>(d.collected) : new List<string>();
         }
         var cm = CorruptionManager.Instance;
         if (cm != null) cm.SetValue(d.corruption);
@@ -95,7 +97,7 @@ public static class SaveSystem
         Delete();
         pending = null;
         var gs = GameState.Instance;
-        if (gs != null) { gs.HasRecKey = false; gs.HasFuse = false; gs.PowerRestored = false; }
+        if (gs != null) { gs.HasRecKey = false; gs.HasFuse = false; gs.PowerRestored = false; gs.collected.Clear(); }
         var cm = CorruptionManager.Instance;
         if (cm != null) cm.SetValue(0f);
         var inv = FragmentInventory.Instance;

@@ -57,7 +57,7 @@ public class SubtitleDisplay : MonoBehaviour
         }
 
         if (subtitlePanel != null)
-            subtitlePanel.SetActive(true);
+            subtitlePanel.SetActive(SubjectZeroSettings.Subtitles);   // Settings > Subtitles ON/OFF
 
         // Optionally add transcript to journal immediately or upon completion
         if (tape.addToJournal && FragmentInventory.Instance != null)
