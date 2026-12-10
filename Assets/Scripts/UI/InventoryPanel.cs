@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 
 /// <summary>
-/// The inventory screen (Canvas + TextMeshPro, built by Tools > Hollowmere > Build Inventory UI
+/// The inventory screen (Canvas + TextMeshPro,
 /// inside the GameSystems prefab). It does not change any pickup script: it reads what the player
 /// has from FlashlightController, GameState and FragmentInventory.
 ///   I            open / close

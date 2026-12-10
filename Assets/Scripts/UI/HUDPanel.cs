@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The in-game HUD on a Canvas (built by Tools > Hollowmere > Build HUD inside the GameSystems prefab):
+/// The in-game HUD on a Canvas (inside the GameSystems prefab):
 /// the crosshair dot, the "[E] Take key" prompt, the 4-segment battery bar with the spare count,
 /// and short flashlight hints ("Not needed yet"). It only reads values from Interactor and FlashlightHUD
 /// and turns the Canvas objects on and off; how everything looks is set in the Inspector.

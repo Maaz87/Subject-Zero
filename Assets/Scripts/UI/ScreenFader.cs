@@ -15,7 +15,7 @@ public class ScreenFader : MonoBehaviour
     public float startAlpha = 1f;        // 1 = start black
     public float fadeInSeconds = 2.5f;
 
-    [Header("Canvas (filled by Tools > Hollowmere > Apply Final Polish)")]
+    [Header("Canvas")]
     public Image fadeImage;
     public TextMeshProUGUI cardText;
 

@@ -25,3 +25,7 @@ Imported 2026-12-10 from the local Asset Store download cache (demo scenes left 
 - Horror Assets (Lukas Bobor) – Assets/Horror Assets: wheelchair, rocking chair, doll, painting, dead body (materials converted to URP Lit)
 - Horror Game Bloodied Bucket Prop (DragonXu) – Assets/Art/HorrorGameBucket
 Placed by Tools > Hollowmere > Dress Level With My Horror Packs / Hub Lights On Fuse / Place Dead Body.
+
+## Poly Haven textures (CC0) – Assets/Art/External/PolyHaven/Textures
+hessian_230 (M_Fabric), weathered_pvc_tank (M_Plastic), painted_concrete (M_Ceramic), green_metal_rust (door slabs, M_Green),
+rusty_painted_metal (M_LampDirty, M_MetalPainted), painted_metal_shutter (M_ShutterPaint); green_metal_rust also M_LockerGreen — each from https://polyhaven.com/a/<name>, 1k JPG. Applied by Tools > Hollowmere > Texture Untextured Models.
