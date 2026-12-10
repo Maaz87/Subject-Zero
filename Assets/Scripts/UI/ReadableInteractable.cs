@@ -13,6 +13,8 @@ public class ReadableInteractable : MonoBehaviour, IInteractable, IPromptOptions
     public string title = "";
     [TextArea(4, 14)] public string body = "";
     public UnityEvent onFirstRead;       // for example set a story flag when the form is read
+    [Tooltip("Tick when On First Read must fire only once in the whole game (for example a corruption raise), not once per visit.")]
+    public bool firstReadOncePerGame;
 
     static ReadableInteractable openOne;
 
@@ -22,6 +24,19 @@ public class ReadableInteractable : MonoBehaviour, IInteractable, IPromptOptions
     PlayerMove move;
     Interactor interactor;
     GUIStyle titleStyle, bodyStyle, footStyle;
+
+    string OnceId => gameObject.scene.name + "/" + name + "/read";
+
+    void Start()
+    {
+        if (firstReadOncePerGame && GameState.Instance != null && GameState.Instance.IsCollected(OnceId)) hasRead = true;
+    }
+
+    void MarkRead()
+    {
+        hasRead = true;
+        if (firstReadOncePerGame && GameState.Instance != null) GameState.Instance.MarkCollected(OnceId);
+    }
 
     public string Prompt => prompt;
     public string ActionType => "read";
@@ -42,7 +57,7 @@ public class ReadableInteractable : MonoBehaviour, IInteractable, IPromptOptions
             if (fragment != null) fragment.Collect();
             if (!hasRead)
             {
-                hasRead = true;
+                MarkRead();
                 onFirstRead?.Invoke();
             }
             return;
@@ -62,7 +77,7 @@ public class ReadableInteractable : MonoBehaviour, IInteractable, IPromptOptions
 
         if (!hasRead)
         {
-            hasRead = true;
+            MarkRead();
             onFirstRead?.Invoke();
         }
     }

@@ -12882,6 +12882,7 @@ GameObject:
   - component: {fileID: 406393089}
   - component: {fileID: 406393088}
   - component: {fileID: 406393091}
+  - component: {fileID: 406393092}
   m_Layer: 0
   m_Name: C1-Trigger-Zone
   m_TagString: Untagged
@@ -13016,18 +13017,6 @@ MonoBehaviour:
   onEnter:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 406393091}
-        m_TargetAssemblyTypeName: SceneStateCaller, Assembly-CSharp
-        m_MethodName: RaiseCorruption
-        m_Mode: 4
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 15
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 406393088}
         m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
         m_MethodName: Play
@@ -13040,6 +13029,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 406393092}
+        m_TargetAssemblyTypeName: CorruptionRaise, Assembly-CSharp
+        m_MethodName: Raise
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  oncePerGame: 0
+  saveId: 
 --- !u!65 &406393090
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -13073,6 +13076,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08cafa76344ef4b408cf3356088effe2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneStateCaller
+--- !u!114 &406393092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406393086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 013670f57ff87eb4ca4a760b30509187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CorruptionRaise
+  id: c1_raise
+  amount: 5
 --- !u!1 &409780103
 GameObject:
   m_ObjectHideFlags: 0
@@ -18698,6 +18715,8 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  oncePerGame: 0
+  saveId: 
 --- !u!65 &548166600
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19235,6 +19254,7 @@ GameObject:
   - component: {fileID: 573711317}
   - component: {fileID: 573711316}
   - component: {fileID: 573711321}
+  - component: {fileID: 573711322}
   m_Layer: 0
   m_Name: Doc_R14
   m_TagString: Untagged
@@ -19293,18 +19313,19 @@ MonoBehaviour:
   onFirstRead:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 573711321}
-        m_TargetAssemblyTypeName: SceneStateCaller, Assembly-CSharp
-        m_MethodName: RaiseCorruption
-        m_Mode: 4
+      - m_Target: {fileID: 573711322}
+        m_TargetAssemblyTypeName: CorruptionRaise, Assembly-CSharp
+        m_MethodName: Raise
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
-          m_FloatArgument: 25
+          m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  firstReadOncePerGame: 0
 --- !u!65 &573711318
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19395,6 +19416,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08cafa76344ef4b408cf3356088effe2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneStateCaller
+--- !u!114 &573711322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573711314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 013670f57ff87eb4ca4a760b30509187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CorruptionRaise
+  id: r14_raise
+  amount: 15
 --- !u!43 &581017622
 Mesh:
   m_ObjectHideFlags: 0
@@ -25570,6 +25605,7 @@ GameObject:
   - component: {fileID: 778521471}
   - component: {fileID: 778521470}
   - component: {fileID: 778521473}
+  - component: {fileID: 778521474}
   m_Layer: 0
   m_Name: C3-Trigger-Zone
   m_TagString: Untagged
@@ -25725,18 +25761,6 @@ MonoBehaviour:
   onEnter:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 778521473}
-        m_TargetAssemblyTypeName: SceneStateCaller, Assembly-CSharp
-        m_MethodName: RaiseCorruption
-        m_Mode: 4
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 25
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 778521470}
         m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
         m_MethodName: Play
@@ -25749,6 +25773,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 778521474}
+        m_TargetAssemblyTypeName: CorruptionRaise, Assembly-CSharp
+        m_MethodName: Raise
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  oncePerGame: 1
+  saveId: 
 --- !u!65 &778521472
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -25782,6 +25820,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08cafa76344ef4b408cf3356088effe2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneStateCaller
+--- !u!114 &778521474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 778521466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 013670f57ff87eb4ca4a760b30509187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CorruptionRaise
+  id: c3_raise
+  amount: 10
 --- !u!1 &781136364
 GameObject:
   m_ObjectHideFlags: 0
@@ -27652,6 +27704,7 @@ GameObject:
   - component: {fileID: 815405937}
   - component: {fileID: 815405940}
   - component: {fileID: 815405941}
+  - component: {fileID: 815405942}
   m_Layer: 0
   m_Name: Fuse box
   m_TagString: Untagged
@@ -27992,18 +28045,6 @@ MonoBehaviour:
   onRestored:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 815405940}
-        m_TargetAssemblyTypeName: SceneStateCaller, Assembly-CSharp
-        m_MethodName: RaiseCorruption
-        m_Mode: 4
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 25
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
       - m_Target: {fileID: 613441099}
         m_TargetAssemblyTypeName: WardenAI, Assembly-CSharp
         m_MethodName: UnlockFullPatrol
@@ -28032,6 +28073,18 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: Checkpoint, Assembly-CSharp
         m_MethodName: SaveNow
         m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 815405942}
+        m_TargetAssemblyTypeName: CorruptionRaise, Assembly-CSharp
+        m_MethodName: Raise
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
@@ -28183,6 +28236,20 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &815405942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815405930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 013670f57ff87eb4ca4a760b30509187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CorruptionRaise
+  id: fuse_raise
+  amount: 10
 --- !u!1 &817920577 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4753939159113506092, guid: 1448397ad8b0db241b06ef4c341e7d41, type: 3}
@@ -40665,6 +40732,7 @@ MonoBehaviour:
   onFirstRead:
     m_PersistentCalls:
       m_Calls: []
+  firstReadOncePerGame: 0
 --- !u!1 &1309715989
 GameObject:
   m_ObjectHideFlags: 0
@@ -41061,6 +41129,7 @@ MonoBehaviour:
   onFirstRead:
     m_PersistentCalls:
       m_Calls: []
+  firstReadOncePerGame: 0
 --- !u!1 &1317482153
 GameObject:
   m_ObjectHideFlags: 0
@@ -50523,6 +50592,7 @@ MonoBehaviour:
   onFirstRead:
     m_PersistentCalls:
       m_Calls: []
+  firstReadOncePerGame: 0
 --- !u!1 &1608666195
 GameObject:
   m_ObjectHideFlags: 0
@@ -52719,6 +52789,7 @@ MonoBehaviour:
   onFirstRead:
     m_PersistentCalls:
       m_Calls: []
+  firstReadOncePerGame: 0
 --- !u!43 &1677011866
 Mesh:
   m_ObjectHideFlags: 0
@@ -53164,6 +53235,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  firstReadOncePerGame: 0
 --- !u!114 &1705673281
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57169,6 +57241,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  firstReadOncePerGame: 0
 --- !u!1 &1825178171
 GameObject:
   m_ObjectHideFlags: 0

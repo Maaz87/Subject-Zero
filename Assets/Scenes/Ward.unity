@@ -23738,6 +23738,7 @@ GameObject:
   m_Component:
   - component: {fileID: 930754381}
   - component: {fileID: 930754382}
+  - component: {fileID: 930754383}
   m_Layer: 0
   m_Name: StoryFlag_WardKeyring
   m_TagString: Untagged
@@ -23848,6 +23849,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 930754383}
+        m_TargetAssemblyTypeName: CorruptionRaise, Assembly-CSharp
+        m_MethodName: Raise
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onLoad:
     m_PersistentCalls:
       m_Calls:
@@ -23923,6 +23936,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &930754383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930754380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 013670f57ff87eb4ca4a760b30509187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CorruptionRaise
+  id: c_ward_keyring
+  amount: 10
 --- !u!1001 &931674907
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26867,6 +26894,8 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  oncePerGame: 0
+  saveId: 
 --- !u!65 &1017759750
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -45603,14 +45632,17 @@ MonoBehaviour:
     id: E-1
     clip: {fileID: 8300000, guid: 243edd63d2377a44dba5eaaa9fc09466, type: 3}
     text: Night quiet. No incidents.
+    closeMic: 0
   copiesPause:
     id: E-2
     clip: {fileID: 8300000, guid: edbed03accf3367459d490cfbc0c795f, type: 3}
     text: Take your time.
+    closeMic: 0
   copiesDoorClose:
     id: E-3
     clip: {fileID: 8300000, guid: 37e2225979fa2ad47a8e1f88356b6e89, type: 3}
     text: Don't slam it.
+    closeMic: 0
   dayRoomIdle:
     id: E-4
     clip: {fileID: 8300000, guid: 76d5e4e2bc474bf4da2736019611c3d2, type: 3}
@@ -45628,12 +45660,15 @@ MonoBehaviour:
   - id: E-6
     clip: {fileID: 8300000, guid: 6521196a17e9db24db2f1ae3872b170e, type: 3}
     text: Night... take your time.
+    closeMic: 0
   - id: E-7
     clip: {fileID: 8300000, guid: 290abbb6c8315394cbab66d1d8f6220f, type: 3}
     text: No incidents?
+    closeMic: 0
   - id: E-8
     clip: {fileID: 8300000, guid: a0839f73ab1a644449b6b78e50923729, type: 3}
     text: Night quiet?
+    closeMic: 0
   quiet:
     id: E-10
     clip: {fileID: 8300000, guid: a9c6ae5698170284893eec5a0b52468d, type: 3}

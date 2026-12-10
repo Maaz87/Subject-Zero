@@ -11,7 +11,19 @@ public class OneShotTrigger : MonoBehaviour
 {
     public UnityEvent onEnter;
 
+    [Tooltip("Tick for story moments that must happen only once in the whole game (C-1, C-3), not on every visit to the scene.")]
+    public bool oncePerGame;
+    [Tooltip("Optional save id for Once Per Game. Empty: scene name + object name.")]
+    public string saveId = "";
+
     bool fired;
+
+    string Id => string.IsNullOrEmpty(saveId) ? gameObject.scene.name + "/" + name : saveId;
+
+    void Start()
+    {
+        if (oncePerGame && GameState.Instance != null && GameState.Instance.IsCollected(Id)) fired = true;
+    }
 
     void Reset()
     {
@@ -23,6 +35,7 @@ public class OneShotTrigger : MonoBehaviour
         if (fired) return;
         if (other.GetComponentInParent<PlayerMove>() == null) return;   // only the player counts
         fired = true;
+        if (oncePerGame && GameState.Instance != null) GameState.Instance.MarkCollected(Id);
         onEnter?.Invoke();
     }
 }
