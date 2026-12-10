@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3-01_Intake
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-1
+  tapeTitle: "INTAKE \u2014 REID, C. \u2014 6 June 1990."
+  audioClip: {fileID: 8300000, guid: 8b0a11260ab1f664bb81605f4739098d, type: 3}
+  cues:
+  - startTime: 0.6
+    duration: 2.8
+    speaker: Vance
+    line: Take your time, Callum.
+  - startTime: 3.4
+    duration: 13.76
+    speaker: Callum
+    line: We were arguing about the house. Tommy wanted to sell it. I pushed him.
+      Not hard. He went back into the counter.
+  - startTime: 17.16
+    duration: 1.32
+    speaker: Vance
+    line: And then?
+  - startTime: 18.48
+    duration: 8.61
+    speaker: Callum
+    line: That's not the part. Everyone asks about the push. The push was nothing.
+  - startTime: 28.19
+    duration: 15.44
+    speaker: Callum
+    line: "I could have stopped. There was a second. A whole second. He was on the
+      floor, and I could see him, and I knew \u2014 and I could have stopped."
+  - startTime: 46.83
+    duration: 1.45
+    speaker: Callum
+    line: I didn't.
+  - startTime: 48.28
+    duration: 1.18
+    speaker: Vance
+    line: "Callum \u2014"
+  - startTime: 49.46
+    duration: 7.21
+    speaker: Callum
+    line: Can you take it out? The second. I can't keep carrying it.
+  addToJournal: 1

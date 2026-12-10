@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3-05_VanceFinal
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-5
+  tapeTitle: "S.V. \u2014 15 Nov."
+  audioClip: {fileID: 8300000, guid: e52802fd0c41c664fa381d9c3cc899c6, type: 3}
+  cues:
+  - startTime: 0.6
+    duration: 1.96
+    speaker: Vance
+    line: Fifteenth of November.
+  - startTime: 2.56
+    duration: 2.03
+    speaker: Vance
+    line: I am going to reverse it.
+  - startTime: 4.59
+    duration: 4.55
+    speaker: Vance
+    line: "Callum first \u2014 he's the only one I can still reach."
+  - startTime: 9.13
+    duration: 2.46
+    speaker: Vance
+    line: The Zeros are not recovering.
+  - startTime: 11.6
+    duration: 6.97
+    speaker: Vance
+    line: In the ledger I wrote "transferred," because the Board reads the ledger
+      and I couldn't write the other word.
+  - startTime: 18.57
+    duration: 2.24
+    speaker: Vance
+    line: I called them setbacks.
+  - startTime: 20.81
+    duration: 3.27
+    speaker: Vance
+    line: But the Residues don't behave like symptoms.
+  - startTime: 24.08
+    duration: 1.9
+    speaker: Vance
+    line: They ask for things.
+  - startTime: 25.98
+    duration: 1.82
+    speaker: Vance
+    line: They remember names.
+  - startTime: 27.8
+    duration: 4.1
+    speaker: Vance
+    line: I think I've spent seven years listening to the wrong half.
+  - startTime: 31.9
+    duration: 2.27
+    speaker: Vance
+    line: He asked me three times.
+  - startTime: 34.17
+    duration: 2.36
+    speaker: Vance
+    line: The same answer every time.
+  - startTime: 36.53
+    duration: 2.75
+    speaker: Vance
+    line: I mistook that for clarity.
+  - startTime: 39.47
+    duration: 4.79
+    speaker: Vance
+    line: "Callum? Callum \u2014 don't touch that. Please \u2014"
+  addToJournal: 1
