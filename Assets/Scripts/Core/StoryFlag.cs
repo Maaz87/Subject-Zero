@@ -9,15 +9,20 @@ using UnityEngine.Events;
 /// - When the scene starts and the flag was already set earlier, When Set fires again, so the world
 ///   looks the same as when the player left it (doors unlocked, chains gone...).
 /// Wire When Set in the Inspector.
+/// If On Load has anything in it, On Load fires at scene start instead of When Set. Use it when the
+/// moment itself is an animation that should not replay (lights dying: On Load jumps straight to dark).
 /// </summary>
 public class StoryFlag : MonoBehaviour
 {
     public string flagId = "ward_open";
     public UnityEvent whenSet;
+    public UnityEvent onLoad;
 
     void Start()
     {
-        if (IsSet(flagId)) whenSet?.Invoke();
+        if (!IsSet(flagId)) return;
+        if (onLoad != null && onLoad.GetPersistentEventCount() > 0) onLoad.Invoke();
+        else whenSet?.Invoke();
     }
 
     public void Set()
