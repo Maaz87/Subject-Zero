@@ -73,7 +73,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -103,7 +103,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -133,7 +133,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -163,7 +163,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -193,7 +193,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: -1.04
         outSlope: -1.04
         tangentMode: 35
@@ -223,7 +223,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: -1.04
         outSlope: -1.04
         tangentMode: 35
@@ -253,7 +253,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: -1.04
         outSlope: -1.04
         tangentMode: 35
@@ -613,7 +613,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -643,7 +643,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -673,7 +673,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -703,7 +703,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: -1.2
         outSlope: -1.2
         tangentMode: 35
@@ -733,7 +733,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: -1.04
         outSlope: -1.04
         tangentMode: 35
@@ -763,7 +763,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: -1.04
         outSlope: -1.04
         tangentMode: 35
@@ -793,7 +793,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: -1.04
         outSlope: -1.04
         tangentMode: 35

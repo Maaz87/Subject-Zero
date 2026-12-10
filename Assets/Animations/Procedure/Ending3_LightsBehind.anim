@@ -78,7 +78,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -87,7 +87,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.3
-        value: 2.6
+        value: 4.5
         inSlope: -8.666666
         outSlope: -8.666666
         tangentMode: 35
@@ -117,7 +117,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -126,7 +126,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.90000004
-        value: 2.6
+        value: 4.5
         inSlope: -8.666664
         outSlope: -8.666664
         tangentMode: 35
@@ -156,7 +156,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -165,7 +165,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 1.5
-        value: 2.6
+        value: 4.5
         inSlope: -8.666668
         outSlope: -8.666668
         tangentMode: 35
@@ -195,7 +195,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -204,7 +204,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 2.1
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
@@ -234,7 +234,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -243,7 +243,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 2.6999998
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
@@ -273,7 +273,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -282,7 +282,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 3.2999997
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
@@ -312,7 +312,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -321,7 +321,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 3.8999996
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
@@ -630,7 +630,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -639,7 +639,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.3
-        value: 2.6
+        value: 4.5
         inSlope: -8.666666
         outSlope: -8.666666
         tangentMode: 35
@@ -669,7 +669,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -678,7 +678,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.90000004
-        value: 2.6
+        value: 4.5
         inSlope: -8.666664
         outSlope: -8.666664
         tangentMode: 35
@@ -708,7 +708,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 2.6
+        value: 4.5
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -717,7 +717,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 1.5
-        value: 2.6
+        value: 4.5
         inSlope: -8.666668
         outSlope: -8.666668
         tangentMode: 35
@@ -747,7 +747,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -756,7 +756,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 2.1
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
@@ -786,7 +786,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -795,7 +795,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 2.6999998
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
@@ -825,7 +825,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -834,7 +834,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 3.2999997
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
@@ -864,7 +864,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 3
+        value: 7
         inSlope: 0
         outSlope: 0
         tangentMode: 35
@@ -873,7 +873,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 3.8999996
-        value: 3
+        value: 7
         inSlope: -9.999993
         outSlope: -9.999993
         tangentMode: 35
