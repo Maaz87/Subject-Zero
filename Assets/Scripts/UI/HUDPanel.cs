@@ -53,6 +53,11 @@ public class HUDPanel : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        // the texts hold sample words so the Canvas can be seen and edited in the Scene view; clear them for play
+        if (noticeText != null) noticeText.text = "";
+        if (promptText != null) promptText.text = "";
+        if (messageText != null) messageText.text = "";
+        if (holdPrompt != null) holdPrompt.SetActive(false);   // shown in the editor, hidden until the wake-up asks for it
     }
 
     void Update()
