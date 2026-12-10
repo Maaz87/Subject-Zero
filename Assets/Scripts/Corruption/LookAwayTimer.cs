@@ -26,7 +26,7 @@ public class LookAwayTimer : MonoBehaviour
     void Update()
     {
         if (done) return;
-        var cam = Camera.main;
+        var cam = PlayerCamera.Get();
         if (cam == null || rends == null || rends.Length == 0) return;
         if (Visible(cam)) { seen = true; away = 0f; return; }
         if (!seen) return;

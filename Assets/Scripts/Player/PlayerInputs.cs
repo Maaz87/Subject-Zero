@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class PlayerInputs : MonoBehaviour
 {
-    InputAction move, look, sprint, interact, flashlight, reload;
+    InputAction move, look, sprint, interact, flashlight, reload, throwAction;
     InputAction[] all;
 
     public Vector2 Move => move.ReadValue<Vector2>();
@@ -17,6 +17,7 @@ public class PlayerInputs : MonoBehaviour
     public bool InteractHeld => interact.IsPressed();       // used for "hold E" (opening, endings)
     public bool FlashlightPressed => flashlight.WasPressedThisFrame();
     public bool ReloadPressed => reload.WasPressedThisFrame();
+    public bool ThrowPressed => throwAction.WasPressedThisFrame();      // left mouse: throw a held decoy
 
         void Awake()
     {
@@ -32,8 +33,9 @@ public class PlayerInputs : MonoBehaviour
         interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
         flashlight = new InputAction("Flashlight", InputActionType.Button, "<Keyboard>/f");
         reload = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
+        throwAction = new InputAction("Throw", InputActionType.Button, "<Mouse>/leftButton");
 
-        all = new[] { move, look, sprint, interact, flashlight, reload };
+        all = new[] { move, look, sprint, interact, flashlight, reload, throwAction };
     }
 
 

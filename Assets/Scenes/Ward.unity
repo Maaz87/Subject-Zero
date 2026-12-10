@@ -21488,6 +21488,7 @@ GameObject:
   m_Component:
   - component: {fileID: 783035729}
   - component: {fileID: 783035730}
+  - component: {fileID: 783035731}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -21523,7 +21524,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 783035731}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -21534,6 +21535,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &783035731
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 783035728}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &784634165
 GameObject:
   m_ObjectHideFlags: 0
@@ -26045,6 +26068,7 @@ GameObject:
   m_Component:
   - component: {fileID: 984643688}
   - component: {fileID: 984643689}
+  - component: {fileID: 984643690}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -26080,7 +26104,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 984643690}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -26091,6 +26115,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &984643690
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 984643687}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &985294733
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28750,6 +28796,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1107285289}
   - component: {fileID: 1107285290}
+  - component: {fileID: 1107285291}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -28785,7 +28832,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 1107285291}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -28796,6 +28843,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &1107285291
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107285288}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1108909414
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33910,6 +33979,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1302235324}
   - component: {fileID: 1302235325}
+  - component: {fileID: 1302235326}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -33945,7 +34015,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 1302235326}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -33956,6 +34026,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &1302235326
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302235323}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1304078514
 GameObject:
   m_ObjectHideFlags: 0
@@ -40129,6 +40221,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1548460347}
   - component: {fileID: 1548460348}
+  - component: {fileID: 1548460349}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -40164,7 +40257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 1548460349}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -40175,6 +40268,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &1548460349
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1548460346}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1548738350
 GameObject:
   m_ObjectHideFlags: 0
@@ -40955,6 +41070,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1573269389}
   - component: {fileID: 1573269390}
+  - component: {fileID: 1573269391}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -40990,7 +41106,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 1573269391}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -41001,6 +41117,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &1573269391
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1573269388}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1581188402
 GameObject:
   m_ObjectHideFlags: 0
@@ -41816,6 +41954,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1596059992}
   - component: {fileID: 1596059993}
+  - component: {fileID: 1596059994}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -41851,7 +41990,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 1596059994}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -41862,6 +42001,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &1596059994
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596059991}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1602920204
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -45320,6 +45481,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1756005663}
   - component: {fileID: 1756005664}
+  - component: {fileID: 1756005665}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -45355,7 +45517,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 1756005665}
   openAngle: 90
   turnSpeed: 150
   locked: 0
@@ -45366,6 +45528,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &1756005665
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1756005662}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2b569c26bfd3e847a51d47ab7c311c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1756448084
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50956,6 +51140,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1924774854}
   - component: {fileID: 1924774855}
+  - component: {fileID: 1924774856}
   m_Layer: 0
   m_Name: Hinge
   m_TagString: Untagged
@@ -50991,7 +51176,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a5348f8fd19f19428c80a045b69bce6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  animator: {fileID: 0}
+  animator: {fileID: 1924774856}
   openAngle: -90
   turnSpeed: 150
   locked: 0
@@ -51002,6 +51187,28 @@ MonoBehaviour:
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
   lockedClip: {fileID: 0}
+--- !u!95 &1924774856
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1924774853}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: a4cf9f8107f07934198c2dff9ce24f55, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1925139711
 PrefabInstance:
   m_ObjectHideFlags: 0
