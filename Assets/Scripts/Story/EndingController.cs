@@ -111,6 +111,7 @@ public class EndingController : MonoBehaviour
         yield return new WaitForSeconds(4f);
         if (f != null) f.ShowCard("");
         PlayerFreeze.Set(false);
+        SubjectZeroMainMenu.OpenCreditsNext = true;
         SceneManager.LoadScene(menuScene);
     }
 }
