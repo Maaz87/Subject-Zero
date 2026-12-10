@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3_Flash1
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-Flash1
+  tapeTitle: Flash1
+  audioClip: {fileID: 8300000, guid: c322073125521b34dab13457646fe4d6, type: 3}
+  cues:
+  - startTime: 1.1
+    duration: 2.27
+    speaker: Tommy
+    line: It's just a house, Cal.
+  - startTime: 3.37
+    duration: 1.79
+    speaker: Callum
+    line: It's Dad's house.
+  - startTime: 5.16
+    duration: 3.19
+    speaker: Tommy
+    line: Dad's gone. You can't keep everything.
+  addToJournal: 0

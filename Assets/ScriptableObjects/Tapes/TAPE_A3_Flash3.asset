@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3_Flash3
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-Flash3
+  tapeTitle: Flash3
+  audioClip: {fileID: 8300000, guid: 917fbeea06fb9e041aa277cab742eada, type: 3}
+  cues:
+  - startTime: 2.8
+    duration: 1.45
+    speaker: Tommy
+    line: Cal?
+  - startTime: 9.95
+    duration: 2.97
+    speaker: The Other
+    line: This is the second.
+  - startTime: 13.12
+    duration: 3.48
+    speaker: Callum
+    line: Tommy. Get up.
+  addToJournal: 0

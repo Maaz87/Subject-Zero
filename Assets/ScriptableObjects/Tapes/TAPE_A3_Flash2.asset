@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3_Flash2
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-Flash2
+  tapeTitle: Flash2
+  audioClip: {fileID: 8300000, guid: cc7b34989a6f8a941b8f9d9cadbdd84b, type: 3}
+  cues:
+  - startTime: 2.6
+    duration: 3.12
+    speaker: Tommy
+    line: Cal, look! Look, I caught it!
+  - startTime: 5.72
+    duration: 0.97
+    speaker: Callum
+    line: Don't drop it.
+  - startTime: 6.69
+    duration: 2.04
+    speaker: Tommy
+    line: I'm not gonna drop it.
+  addToJournal: 0

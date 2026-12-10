@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3_Beat2
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-Beat2
+  tapeTitle: Beat2
+  audioClip: {fileID: 8300000, guid: ea7d93d15a054c84fbb1d27cd4e127ff, type: 3}
+  cues:
+  - startTime: 0.3
+    duration: 4.54
+    speaker: The Other
+    line: You've told yourself a story all night.
+  - startTime: 4.84
+    duration: 6.14
+    speaker: The Other
+    line: They took something from me. They did this to me.
+  - startTime: 12.97
+    duration: 6.19
+    speaker: The Other
+    line: Nobody took it. You held out your hands.
+  - startTime: 20.17
+    duration: 8.56
+    speaker: The Other
+    line: Three times he asked you. The same answer. I heard you.
+  - startTime: 28.92
+    duration: 6.24
+    speaker: The Other
+    line: He was kind to you. It would be easier if he wasn't.
+  addToJournal: 0

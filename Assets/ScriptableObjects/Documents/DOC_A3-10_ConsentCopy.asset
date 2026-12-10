@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f133c20fff01ca0479969e3d9a93913c, type: 3}
+  m_Name: DOC_A3-10_ConsentCopy
+  m_EditorClassIdentifier: Assembly-CSharp::DocumentData
+  id: A3-10a
+  title: Consent form (copy)
+  body: "HALVING PROTOCOL \u2014 CONSENT\nI understand this is experimental\nand
+    cannot be undone.\nI request it freely.\nReason, in the patient's own words:\n<i>Take
+    it out of me.</i>\n<i>Callum Reid \u2014 11 Sept 1990</i>\nS. Vance: \"Asked
+    three times. Same answer.\""
+  onFirstRead:
+    m_PersistentCalls:
+      m_Calls: []
