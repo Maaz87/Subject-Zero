@@ -13,6 +13,8 @@ public class SceneExit : MonoBehaviour, IInteractable, IPromptOptions
     public bool locked = false;
     public string lockedPrompt = "Locked";
     public string openPrompt = "Go through";
+    [Tooltip("Fires just before the scene changes (for example: set a StoryFlag).")]
+    public UnityEngine.Events.UnityEvent onGo;
 
     public string Prompt => walkInTrigger ? "" : (locked ? lockedPrompt : openPrompt);
     public string ActionType => locked ? "locked" : "exit";
@@ -35,6 +37,7 @@ public class SceneExit : MonoBehaviour, IInteractable, IPromptOptions
 
     void Go()
     {
+        onGo?.Invoke();
         if (SceneLoader.Instance != null) SceneLoader.Instance.Load(sceneName, spawnId);
         else Debug.LogWarning("SceneExit: no SceneLoader. Is the GameSystems prefab in Assets/Resources?");
     }

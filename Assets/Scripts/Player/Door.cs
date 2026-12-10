@@ -31,6 +31,9 @@ public class Door : MonoBehaviour, IInteractable, IPromptOptions
 
     public bool IsOpen => isOpen;
 
+    /// <summary>Fires when the PLAYER opens or closes any door (the Echo's ActionRecorder listens).</summary>
+    public static event System.Action<Door, bool> PlayerToggled;
+
     void Awake()
     {
         closedRot = transform.localRotation;
@@ -73,7 +76,6 @@ public class Door : MonoBehaviour, IInteractable, IPromptOptions
 
     public void Interact(Interactor who)
     {
-                Debug.Log($"Door Interact called! isOpen was: {isOpen} at frame {Time.frameCount}");
 
         if (OnWrongSide()) return;
         if (locked) { Play(lockedClip); return; }
@@ -81,6 +83,7 @@ public class Door : MonoBehaviour, IInteractable, IPromptOptions
         isOpen = !isOpen;
         if (animator != null) animator.SetBool("Open", isOpen);
         Play(isOpen ? openClip : closeClip);
+        PlayerToggled?.Invoke(this, isOpen);
     }
 
     // ---- IPromptOptions ----
@@ -90,6 +93,19 @@ public class Door : MonoBehaviour, IInteractable, IPromptOptions
     // ---- called by other scripts ----
     public void Unlock() { locked = false; }
     public void Lock() { locked = true; }
+
+    /// <summary>Opens the door from a script or an Inspector event (ignores the lock).</summary>
+    public void Open() { SetOpen(true); }
+    /// <summary>Closes the door from a script or an Inspector event.</summary>
+    public void Close() { SetOpen(false); }
+
+    public void SetOpen(bool open)
+    {
+        if (isOpen == open) return;
+        isOpen = open;
+        if (animator != null) animator.SetBool("Open", isOpen);
+        Play(isOpen ? openClip : closeClip);
+    }
 
     void Play(AudioClip clip)
     {

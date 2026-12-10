@@ -86,8 +86,31 @@ public class SubtitleDisplay : MonoBehaviour
         if (subtitleText != null) subtitleText.text = "";
     }
 
+    float lineTimer;
+
+    /// <summary>Shows one spoken line (a voice in the world, not a tape) for a few seconds.
+    /// Ignored while a tape is playing, and hidden when Subtitles are off in Settings.</summary>
+    public void ShowLine(string speaker, string line, float seconds)
+    {
+        if (isPlayingTape) return;
+        if (speakerText != null) speakerText.text = speaker;
+        if (subtitleText != null) subtitleText.text = line;
+        if (subtitlePanel != null) subtitlePanel.SetActive(SubjectZeroSettings.Subtitles && !string.IsNullOrEmpty(line));
+        lineTimer = seconds;
+    }
+
     void Update()
     {
+        if (!isPlayingTape && lineTimer > 0f)
+        {
+            lineTimer -= Time.deltaTime;
+            if (lineTimer <= 0f)
+            {
+                if (subtitlePanel != null) subtitlePanel.SetActive(false);
+                if (speakerText != null) speakerText.text = "";
+                if (subtitleText != null) subtitleText.text = "";
+            }
+        }
         if (!isPlayingTape || currentTape == null) return;
 
         // Pause timer if game is paused
