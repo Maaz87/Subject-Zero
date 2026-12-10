@@ -113,5 +113,6 @@ public class EndingController : MonoBehaviour
         PlayerFreeze.Set(false);
         SubjectZeroMainMenu.OpenCreditsNext = true;
         SceneManager.LoadScene(menuScene);
+        if (f != null) f.FadeTo(0f, 1.5f);      // the fader lives on GameSystems, so it fades in over the menu
     }
 }
