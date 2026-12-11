@@ -22299,7 +22299,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8204356799323478007, guid: 795c7cd6bfa237148bb94e55e9dd6477, type: 3}
       propertyPath: m_Name
-      value: Subject 2 file (A2-10, DRAFT text)
+      value: Subject 2 file (A2-10)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

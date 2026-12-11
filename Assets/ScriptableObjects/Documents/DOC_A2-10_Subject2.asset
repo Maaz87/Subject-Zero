@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f133c20fff01ca0479969e3d9a93913c, type: 3}
-  m_Name: DOC_A2-10_Subject2_DRAFT
+  m_Name: DOC_A2-10_Subject2
   m_EditorClassIdentifier: Assembly-CSharp::DocumentData
   id: A2-10b
   title: Subject 2 file
