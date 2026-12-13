@@ -307,11 +307,7 @@ public class WardenAI : MonoBehaviour
         }
 
         // Reload from last checkpoint if saved; otherwise restart the scene cleanly
-        if (SaveSystem.Exists())
-        {
-            SaveSystem.Continue();
-        }
-         else
+        if (!SaveSystem.ReloadLast())
         {
             SaveSystem.NewGame();
             string currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;

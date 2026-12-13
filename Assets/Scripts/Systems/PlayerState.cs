@@ -22,6 +22,7 @@ public static class PlayerState
         {
             if (ReaderPanel.Instance != null && ReaderPanel.Instance.IsOpen) return true;
             if (InventoryPanel.Instance != null && InventoryPanel.Instance.IsOpen) return true;
+            if (GameMenu.Instance != null && (GameMenu.Instance.IsOpen || GameMenu.Instance.ClosedFrame == Time.frameCount)) return true;
             if (CodePanel.Instance != null && (CodePanel.Instance.IsOpen || CodePanel.Instance.ClosedFrame == Time.frameCount)) return true;
             return false;
         }

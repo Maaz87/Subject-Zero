@@ -154,8 +154,7 @@ public class ListenerAI : MonoBehaviour
         yield return new WaitForSeconds(1.2f);
         var fader = ScreenFader.Instance;
         if (fader != null) { fader.FadeTo(1f, 0.6f); yield return new WaitForSeconds(1.5f); }
-        if (SaveSystem.Exists()) SaveSystem.Continue();
-        else UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        if (!SaveSystem.ReloadLast()) UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
 
     void Say(Line line)

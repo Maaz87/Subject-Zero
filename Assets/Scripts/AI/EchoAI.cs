@@ -289,8 +289,7 @@ public class EchoAI : MonoBehaviour
             fader.FadeTo(1f, 0.6f);
             yield return new WaitForSeconds(1.5f);
         }
-        if (SaveSystem.Exists()) SaveSystem.Continue();
-        else UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        if (!SaveSystem.ReloadLast()) UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
 
     // ---------------------------------------------------------------- helpers

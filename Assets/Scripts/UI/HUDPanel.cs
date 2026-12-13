@@ -68,7 +68,7 @@ public class HUDPanel : MonoBehaviour
 
         // Crosshair and prompt: only while the player can interact (hidden in menus and readers)
         bool canInteract = interactor != null && interactor.isActiveAndEnabled;
-        if (crosshair != null) crosshair.enabled = canInteract;
+        if (crosshair != null) crosshair.enabled = canInteract && (SubjectZeroSettings.Crosshair || interactor.Current != null);
         if (promptText != null) promptText.text = canInteract ? interactor.PromptText : "";
 
         // Battery bar

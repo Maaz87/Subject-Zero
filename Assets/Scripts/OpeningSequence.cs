@@ -71,7 +71,13 @@ public class OpeningSequence : MonoBehaviour
 
      void Start()
     {
-        if (SaveSystem.Exists() || (GameState.Instance != null && (GameState.Instance.HasRecKey || GameState.Instance.HasFuse || GameState.Instance.PowerRestored)))
+        // the wake-up only plays at the very start of a new game: not after a load, not once anything has happened,
+        // and not in the later wings (save files from other playthroughs no longer count, since New Game keeps them)
+        var gs = GameState.Instance;
+        bool started = SaveSystem.SessionSlot != null
+                       || (gs != null && (gs.HasRecKey || gs.HasFuse || gs.PowerRestored || gs.collected.Exists(c => !c.StartsWith("visited_"))))
+                       || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Level_Demo";
+        if (started)
         {
             if (anim != null) anim.enabled = false;
             transform.localPosition = Vector3.zero;

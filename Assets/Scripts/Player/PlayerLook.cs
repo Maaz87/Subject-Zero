@@ -42,7 +42,10 @@ public class PlayerLook : MonoBehaviour
 
         if (Cursor.lockState != CursorLockMode.Locked) return;
 
-        Vector2 delta = input.Look * sensitivity;
+        // sensitivity and invert come from Options (sensitivity field kept as the fallback default)
+        float degPerPixel = PlayerPrefs.HasKey("SZ_Sens") ? SubjectZeroSettings.LookDegreesPerPixel : sensitivity;
+        Vector2 delta = input.Look * degPerPixel;
+        if (SubjectZeroSettings.InvertY) delta.y = -delta.y;
         transform.Rotate(0f, delta.x, 0f);
         pitch = Mathf.Clamp(pitch - delta.y, -maxPitch, maxPitch);
         cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);

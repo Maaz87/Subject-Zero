@@ -53,6 +53,7 @@ public class ThrowableDecoy : MonoBehaviour, IInteractable, IPromptOptions
         if (Held != this || inputs == null || holdPoint == null) return;
         if (PlayerState.UIOpen || PlayerState.IsHidden) return;
         if (!inputs.ThrowPressed) return;
+        if (!HeldItem.CanThrow) return;        // the tin must be the item in hand
         Held = null;
         transform.position = holdPoint.position + holdPoint.forward * 0.6f;
         Show(true);

@@ -36,9 +36,9 @@ public class EndingController : MonoBehaviour
         return true;
     }
 
-    public void TakeItBack() { if (Begin()) StartCoroutine(Ending1()); }
-    public void BreakIt() { if (Begin()) StartCoroutine(Ending2()); }
-    public void LeaveWithTheTruth() { if (Begin()) StartCoroutine(Ending3()); }
+    public void TakeItBack() { if (Begin()) { Trophies.EndingReached(1); StartCoroutine(Ending1()); } }
+    public void BreakIt() { if (Begin()) { Trophies.EndingReached(2); StartCoroutine(Ending2()); } }
+    public void LeaveWithTheTruth() { if (Begin()) { Trophies.EndingReached(3); StartCoroutine(Ending3()); } }
 
     IEnumerator Say(TapeData t)
     {

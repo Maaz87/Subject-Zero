@@ -1,0 +1,290 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using SubjectZero.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+/// <summary>Every game scene opens cleanly and has what the systems rely on.</summary>
+public class SceneSmokeTests
+{
+    static readonly string[] Wings = { "Level_Demo", "Ward", "Staff", "Doctor", "Basement", "Treatment", "Procedure" };
+
+    static string[] BuildScenes => EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => Path.GetFileNameWithoutExtension(s.path)).ToArray();
+
+    [Test]
+    public void AllGameScenesAreInTheBuild()
+    {
+        foreach (var s in Wings.Concat(new[] { "MainMenu" })) CollectionAssert.Contains(BuildScenes, s);
+        Assert.AreEqual("MainMenu", BuildScenes[0], "the main menu must be scene 0");
+    }
+
+    [Test, TestCaseSource(nameof(Wings))]
+    public void SceneIsPlayable(string scene)
+    {
+        EditorSceneManager.OpenScene($"Assets/Scenes/{scene}.unity");
+        Assert.IsNotNull(Object.FindFirstObjectByType<PlayerMove>(), "player");
+        Assert.IsNotNull(Object.FindFirstObjectByType<FlashlightController>(), "flashlight controller");
+        Assert.IsNotNull(Object.FindFirstObjectByType<Interactor>(), "interactor");
+        int missing = 0;
+        foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            missing += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
+        Assert.AreEqual(0, missing, "missing scripts");
+        foreach (var ex in Object.FindObjectsByType<SceneExit>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            CollectionAssert.Contains(BuildScenes, ex.sceneName, ex.name + " leads to a scene in the build");
+        Assert.IsNull(GameObject.Find("GameSystems"), "GameSystems is made at runtime; a copy in the scene would make two");
+    }
+
+    [Test]
+    public void ExitsArriveAtRealSpawnPoints()
+    {
+        var spawns = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
+        var exits = new System.Collections.Generic.List<(string from, string to, string id)>();
+        foreach (var s in Wings)
+        {
+            EditorSceneManager.OpenScene($"Assets/Scenes/{s}.unity");
+            spawns[s] = new System.Collections.Generic.HashSet<string>(Object.FindObjectsByType<SpawnPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(p => p.id));
+            foreach (var e in Object.FindObjectsByType<SceneExit>(FindObjectsInactive.Include, FindObjectsSortMode.None)) exits.Add((s, e.sceneName, e.spawnId));
+        }
+        foreach (var e in exits.Where(x => spawns.ContainsKey(x.to) && !string.IsNullOrEmpty(x.id)))
+            Assert.IsTrue(spawns[e.to].Contains(e.id), $"{e.from} -> {e.to}: spawn '{e.id}' exists");
+    }
+
+    [Test]
+    public void ObjectiveMarkersPointAtRealObjects()
+    {
+        var names = new System.Collections.Generic.HashSet<string>();
+        foreach (var s in Wings)
+        {
+            EditorSceneManager.OpenScene($"Assets/Scenes/{s}.unity");
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)) names.Add(t.name);
+        }
+        var missing = Objectives.All.Where(o => o.markers.Length > 0 && !o.markers.Any(names.Contains)).Select(o => o.id).ToList();
+        Assert.IsEmpty(missing, "objectives whose map marker object is in no scene: " + string.Join(", ", missing));
+    }
+
+    [Test]
+    public void UIAnimationsAndArtExist()
+    {
+        foreach (var c in new[] { "SZToast", "SZBanner", "SZFadeIn" })
+            Assert.IsNotNull(Resources.Load<RuntimeAnimatorController>("SZ/Anim/" + c), c);
+        Assert.IsNotNull(Resources.Load<Sprite>("SZ/UI/MenuBackground"));
+        Assert.IsNotNull(Resources.Load<TMPro.TMP_FontAsset>("Fonts & Materials/LiberationSans SDF"));
+        foreach (var c in Marbles.Colours)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Collectibles/Marble_{char.ToUpper(c[0]) + c.Substring(1)}.prefab");
+            Assert.IsNotNull(p, c);
+            Assert.IsNotNull(p.GetComponent<MarbleCollectible>());
+            Assert.IsNotNull(p.GetComponent<Animator>().runtimeAnimatorController, "glint clip");
+        }
+    }
+}
+
+/// <summary>
+/// Plays the game for real (enters Play Mode): the menu, a wing, the journal, pause, saving, loading and a pickup.
+/// </summary>
+public class PlayModeFlowTests
+{
+    string dir;
+
+    [UnitySetUp]
+    public IEnumerator SetUp()
+    {
+        dir = Path.Combine(Path.GetTempPath(), "SZPlay_" + System.Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        SaveSystem.RootOverride = dir;
+        Profile.RootOverride = dir;
+        System.Environment.SetEnvironmentVariable("SZ_TEST_DATA", dir);   // statics reset when Play Mode reloads scripts
+        Profile.Unload();
+        yield return new EnterPlayMode();
+    }
+
+    [UnityTearDown]
+    public IEnumerator TearDown()
+    {
+        yield return new ExitPlayMode();
+        System.Environment.SetEnvironmentVariable("SZ_TEST_DATA", null);
+        SaveSystem.RootOverride = null;
+        Profile.RootOverride = null;
+        Profile.Unload();
+        if (Directory.Exists(dir)) Directory.Delete(dir, true);
+    }
+
+    static IEnumerator Load(string scene)
+    {
+        SceneManager.LoadScene(scene);
+        for (int i = 0; i < 10; i++) yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator TestsNeverTouchRealSaves()
+    {
+        yield return null;
+        Assert.IsFalse(Path.GetFullPath(SaveSystem.PathFor("auto")).StartsWith(Path.GetFullPath(Application.persistentDataPath)), "saves go to the test folder");
+    }
+
+    [UnityTest]
+    public IEnumerator MainMenuGetsLoadGameAndExtras()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("MainMenu");
+        Assert.IsNotNull(GameObject.Find("LoadGameButton"), "Load Game button");
+        Assert.IsNotNull(GameObject.Find("ExtrasButton"), "Extras button");
+        Assert.IsNotNull(SZRuntime.Instance, "systems started");
+    }
+
+    [UnityTest]
+    public IEnumerator WingRunsHudJournalAndPause()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Ward");
+        yield return new WaitForSeconds(1f);
+        Assert.IsTrue(GameSession.InGameplay);
+        Assert.IsTrue(StoryFlag.IsSet("visited_Ward"), "visiting is recorded");
+        Assert.IsNotNull(ObjectiveTracker.Instance.Current, "an objective is shown");
+        Assert.IsTrue(Objectives.CurrentIndex(WorldState.Capture()) >= Objectives.All.FindIndex(o => o.id == "ward_out"));
+
+        // journal: every tab builds, the game pauses while it is open
+        foreach (GameMenu.Tab tab in System.Enum.GetValues(typeof(GameMenu.Tab)))
+        {
+            GameMenu.Instance.Open(tab);
+            yield return null;
+            Assert.IsTrue(GameMenu.Instance.IsOpen);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(PlayerState.UIOpen);
+        }
+        GameMenu.Instance.Close();
+        yield return null;
+        Assert.AreEqual(1f, Time.timeScale);
+
+        // pause menu
+        Assert.IsNotNull(PauseMenu.Instance);
+        PauseMenu.Instance.Pause();
+        yield return null;
+        Assert.IsTrue(PauseMenu.Instance.IsPaused);
+        Assert.AreEqual(0f, Time.timeScale);
+        PauseMenu.Instance.Resume();
+        yield return null;
+        Assert.AreEqual(1f, Time.timeScale);
+
+        // the map has explored the area around the player
+        var map = MapLibrary.Get("Ward");
+        var p = Object.FindFirstObjectByType<PlayerMove>().transform.position;
+        Assert.IsTrue(MapFog.IsRevealed(map, p));
+    }
+
+    [UnityTest]
+    public IEnumerator SaveAndLoadPutThePlayerBack()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Staff");
+        yield return new WaitForSeconds(0.5f);
+        var player = Object.FindFirstObjectByType<PlayerMove>();
+        var cc = player.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        player.transform.position += new Vector3(0.5f, 0, 1.5f);
+        if (cc != null) cc.enabled = true;
+        var saved = player.transform.position;
+        GameState.Instance.MarkCollected("test_flag");
+        Assert.IsTrue(SaveSystem.SaveTo("slot2", "test"));
+        Assert.IsTrue(File.Exists(SaveSystem.ThumbFor("slot2")), "thumbnail written");
+
+        GameState.Instance.collected.Remove("test_flag");
+        yield return Load("Ward");
+        Assert.IsTrue(SaveSystem.Load("slot2"));
+        float until = Time.realtimeSinceStartup + 15f;
+        while (Time.realtimeSinceStartup < until && SceneManager.GetActiveScene().name != "Staff") yield return null;
+        yield return new WaitForSecondsRealtime(2.5f);
+        Assert.AreEqual("Staff", SceneManager.GetActiveScene().name);
+        Assert.IsTrue(StoryFlag.IsSet("test_flag"), "flags restored");
+        var back = Object.FindFirstObjectByType<PlayerMove>().transform.position;
+        Assert.Less(Vector3.Distance(saved, back), 0.3f, "player is where they saved");
+        // the slot loaded, or the autosave if a checkpoint at that spot saved again straight after loading
+        CollectionAssert.Contains(new[] { "slot2", "auto" }, SaveSystem.SessionSlot);
+    }
+
+    [UnityTest]
+    public IEnumerator TakingAMarbleCountsAndRemembersIt()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Basement");
+        var m = Object.FindObjectsByType<MarbleCollectible>(FindObjectsSortMode.None).OrderBy(x => x.number).First();
+        int n = m.number;
+        int before = Marbles.Found(WorldState.Capture());
+        m.Interact(Object.FindFirstObjectByType<Interactor>());
+        Assert.IsFalse(m.gameObject.activeSelf);
+        Assert.AreEqual(before + 1, Marbles.Found(WorldState.Capture()));
+        Assert.Contains(Marbles.Id(n), Profile.Data.marbles);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(Trophies.Has("lost_and_found"), "first marble trophy");
+        yield return Load("Basement");
+        var again = Object.FindObjectsByType<MarbleCollectible>(FindObjectsSortMode.None).FirstOrDefault(x => x.number == n);
+        Assert.IsNull(again, "a taken marble does not come back");
+    }
+
+    [UnityTest]
+    public IEnumerator NewGamePlaysTheOpeningEvenWhenOldSavesExist()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        // a save from another playthrough is on disk
+        Directory.CreateDirectory(Path.GetDirectoryName(SaveSystem.PathFor("slot1")));
+        File.WriteAllText(SaveSystem.PathFor("slot1"), JsonUtility.ToJson(new SaveData { sceneName = "Ward", savedAt = "2026-12-01T10:00:00Z" }));
+        Assert.IsTrue(SaveSystem.Exists());
+        SaveSystem.NewGame();
+        yield return Load("Level_Demo");
+        var op = Object.FindFirstObjectByType<OpeningSequence>();
+        Assert.IsNotNull(op);
+        Assert.IsTrue(op.enabled, "the wake-up plays on a new game");
+
+        // once this run has a save, reloading the Hub skips it
+        Assert.IsTrue(SaveSystem.SaveTo("slot2", "test"));
+        yield return Load("Level_Demo");
+        Assert.IsFalse(Object.FindFirstObjectByType<OpeningSequence>().enabled, "no wake-up after the run has saved");
+    }
+
+    [UnityTest]
+    public IEnumerator QuicksaveHasItsOwnSlot()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Ward");
+        yield return new WaitForSecondsRealtime(0.5f);
+        Assert.IsTrue(SaveSystem.SaveTo(SaveSystem.Quick, "quicksave"));
+        var info = SaveSystem.List().First(x => x.slot == SaveSystem.Quick);
+        Assert.IsTrue(info.exists && !info.damaged);
+        Assert.AreEqual("QUICKSAVE", info.Title);
+        Assert.AreEqual(SaveSystem.Quick, SaveSystem.Newest());
+
+        // the Save Game screen offers only the three manual slots; the Load screen lists all five
+        var root = SZUI.MakeCanvas("TestCanvas", 10).transform;
+        var save = SlotScreen.Build(root, SlotScreen.Mode.Save, () => { });
+        yield return null;
+        Assert.AreEqual(3, save.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("Slot_")));
+        Object.Destroy(save.gameObject);
+        var load = SlotScreen.Build(root, SlotScreen.Mode.Load, () => { });
+        yield return null;
+        Assert.AreEqual(5, load.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("Slot_")));
+        Object.Destroy(root.gameObject);
+
+        Assert.IsTrue(SaveSystem.Load(SaveSystem.Quick));
+        yield return new WaitForSecondsRealtime(3f);
+        Assert.AreEqual("Ward", SceneManager.GetActiveScene().name);
+    }
+
+    [UnityTest]
+    public IEnumerator ArrivingShowsTheLocationCard()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Staff");
+        yield return new WaitForSecondsRealtime(2.2f);
+        var card = GameObject.Find("Location");
+        Assert.IsNotNull(card);
+        var name = card.transform.Find("Name").GetComponent<TMPro.TMP_Text>().text;
+        Assert.AreEqual("STAFF WING", name);
+        Assert.Greater(card.GetComponent<CanvasGroup>().alpha, 0.5f, "the card is showing");
+    }
+}
