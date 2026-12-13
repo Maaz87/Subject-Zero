@@ -439,7 +439,7 @@ public class MapAndCollectibleTests
 
 public class SettingsTests
 {
-    static readonly string[] Keys = { "SZ_Sens", "SZ_InvertY", "SZ_Fov", "SZ_Bright", "SZ_SubSize", "SZ_Hints", "SZ_Cross", "SZ_ObjHud" };
+    static readonly string[] Keys = { "SZ_Gfx", "SZ_Sens", "SZ_InvertY", "SZ_Fov", "SZ_Bright", "SZ_SubSize", "SZ_Hints", "SZ_Cross", "SZ_ObjHud" };
     Dictionary<string, int> saved;
 
     [SetUp] public void SetUp() { saved = Keys.Where(PlayerPrefs.HasKey).ToDictionary(k => k, PlayerPrefs.GetInt); foreach (var k in Keys) PlayerPrefs.DeleteKey(k); }
@@ -462,5 +462,29 @@ public class SettingsTests
         SubjectZeroSettings.Brightness = -5; Assert.AreEqual(0, SubjectZeroSettings.Brightness);
         Assert.Less(SubjectZeroSettings.ExposureOffset, 0f);
         SubjectZeroSettings.SubtitleSize = 9; Assert.AreEqual(1.3f, SubjectZeroSettings.SubtitleScale);
+    }
+
+    [Test]
+    public void GraphicsPresetsAreThreeDifferentLevels()
+    {
+        Assert.AreEqual(2, SubjectZeroSettings.Graphics, "High by default");
+        var levels = new[] { 0, 1, 2 }.Select(SubjectZeroSettings.QualityIndexFor).ToArray();
+        foreach (var l in levels) Assert.GreaterOrEqual(l, 0, "every preset has its Quality level");
+        Assert.AreEqual(3, levels.Distinct().Count(), "Low, Medium and High are different levels");
+        var assets = levels.Select(l => QualitySettings.GetRenderPipelineAssetAt(l)).ToArray();
+        Assert.AreEqual(3, assets.Distinct().Count(), "each uses its own URP asset");
+        var med = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)assets[1];
+        var high = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)assets[2];
+        var low = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)assets[0];
+        Assert.Less(med.mainLightShadowmapResolution, high.mainLightShadowmapResolution);
+        Assert.Greater(med.mainLightShadowmapResolution, low.mainLightShadowmapResolution);
+        Assert.IsTrue(med.supportsAdditionalLightShadows, "Medium keeps flashlight and lamp shadows");
+        int before = QualitySettings.GetQualityLevel();
+        foreach (var p in new[] { 0, 1, 2 })
+        {
+            SubjectZeroSettings.Graphics = p;
+            Assert.AreEqual(levels[p], QualitySettings.GetQualityLevel());
+        }
+        QualitySettings.SetQualityLevel(before, true);
     }
 }

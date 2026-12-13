@@ -1002,10 +1002,10 @@ public static class SubjectZeroSettings
     const string GfxKey = "SZ_Gfx", DiffKey = "SZ_Difficulty", SubKey = "SZ_Subtitles",
                  MasterKey = "SZ_Master", MusicKey = "SZ_Music";
 
-    /// <summary>0 = Low, 1 = Medium, 2 = High (spread across your Quality levels).</summary>
+    /// <summary>0 = Low, 1 = Medium, 2 = High: the Quality levels named in QualityNames. High is the default.</summary>
     public static int Graphics
     {
-        get { return PlayerPrefs.GetInt(GfxKey, 1); }
+        get { return PlayerPrefs.GetInt(GfxKey, 2); }
         set { PlayerPrefs.SetInt(GfxKey, Mathf.Clamp(value, 0, 2)); ApplyGraphics(); }
     }
 
@@ -1078,12 +1078,20 @@ public static class SubjectZeroSettings
         ApplyAll();
     }
 
+    /// <summary>Quality level names for Low, Medium and High (Project Settings > Quality).</summary>
+    public static readonly string[] QualityNames = { "Mobile", "Medium", "PC" };
+
+    /// <summary>The Quality level index a preset uses (-1 if that level is missing).</summary>
+    public static int QualityIndexFor(int preset)
+    {
+        return System.Array.IndexOf(QualitySettings.names, QualityNames[Mathf.Clamp(preset, 0, 2)]);
+    }
+
     public static void ApplyGraphics()
     {
-        if (!PlayerPrefs.HasKey(GfxKey)) return;       // keep project default until the player chooses
-        int count = QualitySettings.names.Length;
-        if (count <= 0) return;
-        QualitySettings.SetQualityLevel(Mathf.RoundToInt(Graphics * (count - 1) / 2f), true);
+        int level = QualityIndexFor(Graphics);
+        if (level < 0) return;                          // keep the project default if the level is missing
+        if (QualitySettings.GetQualityLevel() != level) QualitySettings.SetQualityLevel(level, true);
     }
 
     public static void ApplyAll()
