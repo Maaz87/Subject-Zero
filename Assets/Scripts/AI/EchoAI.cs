@@ -140,6 +140,22 @@ public class EchoAI : MonoBehaviour
         }
     }
 
+    /// <summary>True if a person standing at this spot would be on screen and not hidden by a wall.</summary>
+    static bool SeenByPlayer(Vector3 spot)
+    {
+        var cam = PlayerCamera.Get();
+        if (cam == null) return false;
+        foreach (float h in new[] { 0.9f, 1.55f })
+        {
+            Vector3 p = spot + Vector3.up * h;
+            Vector3 vp = cam.WorldToViewportPoint(p);
+            if (vp.z <= 0f || vp.x < -0.15f || vp.x > 1.15f || vp.y < -0.15f || vp.y > 1.15f) continue;   // off screen
+            Vector3 eye = cam.transform.position, d = p - eye;
+            if (!Physics.Raycast(eye, d.normalized, d.magnitude - 0.25f, ~0, QueryTriggerInteraction.Ignore)) return true;   // nothing in between
+        }
+        return false;
+    }
+
     /// <summary>Ends her for good once she has started (call it when the player leaves the Ward).</summary>
     public void MarkDone()
     {
@@ -173,11 +189,20 @@ public class EchoAI : MonoBehaviour
         lag = Mathf.Max(minLag, lag - lagShrinkPerSecond * Time.deltaTime);
         float target = Time.time - lag;
 
-        // she steps in only once the player has moved on from the spot she starts at
+        // she steps onto the player's trail only where the player cannot see it happen: the first point of the trail
+        // (from where the keyring was taken, forwards) that is out of view or behind a wall and not right beside them.
+        // So she never pops in; she is simply there behind them when they turn round.
         if (!appeared)
         {
-            if (target < cursor || !recorder.TryGetPose(cursor, out var first)) return;
-            if (FlatDistance(first.position, player.position) < keepBack + 0.5f) { cursor = Mathf.Min(cursor, target); return; }
+            if (target < cursor) return;
+            ActionRecorder.Pose first = default; bool found = false;
+            for (float tt = cursor; tt <= target; tt += 0.1f)
+            {
+                if (!recorder.TryGetPose(tt, out var p)) continue;
+                if (FlatDistance(p.position, player.position) < keepBack + 0.5f) break;     // the trail beyond is too close to the player
+                if (!SeenByPlayer(p.position)) { first = p; cursor = tt; found = true; break; }
+            }
+            if (!found) return;
             transform.position = first.position;
             appeared = true;
             if (figure != null) figure.SetActive(true);

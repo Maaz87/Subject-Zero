@@ -424,4 +424,58 @@ public class PlayModeFlowTests
         inside.cullingMode = AnimatorCullingMode.AlwaysAnimate; yield return null;
         Assert.IsTrue(inside.GetCurrentAnimatorStateInfo(0).IsName("Slam") || inside.GetNextAnimatorStateInfo(0).IsName("Slam"), "the inside shutter crashes down behind");
     }
+
+    [UnityTest]
+    public IEnumerator EchoNeverAppearsInFrontOfThePlayer()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        int was = SubjectZeroSettings.Difficulty;
+        SubjectZeroSettings.Difficulty = (int)DifficultyLevel.Hard;
+        try
+        {
+            yield return Load("Ward");
+            SkipWakeUp();
+            var echo = Object.FindFirstObjectByType<EchoAI>();
+            var fig = echo.figure;
+            var door = GameObject.Find("Props/Door_NursesStation").GetComponentInChildren<Door>(); if (door != null) door.Open();
+            Place(new Vector3(-6.4f, 0f, 6.3f), 270f, 0f);                    // at the key cabinet, facing it
+            yield return Wait(0.6f);
+            echo.Begin();                                                     // the keyring is taken
+            var cc = Object.FindFirstObjectByType<PlayerMove>().GetComponent<CharacterController>();
+            // walk the route out (slid along it, so furniture cannot stop the test): to the door, then into the corridor
+            var route = new[] { new Vector3(-6.4f, 0f, 6.3f), new Vector3(-4.0f, 0f, 7.0f), new Vector3(-2.0f, 0f, 7.0f), new Vector3(0f, 0f, 7.0f), new Vector3(0f, 0f, 11f) };
+            int leg = 1; Vector3 at = route[0];
+            System.Func<float, bool, bool> step = (dt, watchBack) =>
+            {
+                if (leg >= route.Length) return false;
+                at = Vector3.MoveTowards(at, route[leg], 1.4f * dt); if (Vector3.Distance(at, route[leg]) < 0.01f) leg++;
+                float yaw = watchBack ? 270f : Quaternion.LookRotation((leg < route.Length ? route[leg] : at + Vector3.forward) - at + new Vector3(0.0001f, 0f, 0f)).eulerAngles.y;
+                Place(at, yaw, 0f); return true;
+            };
+            // first two legs walking backwards, still watching the cabinet: she must not pop in where the player looks
+            while (leg <= 2) { step(Time.deltaTime, true); yield return null; Assert.IsFalse(fig.activeSelf, "she does not appear in front of the player"); }
+            // then face the way out and keep going: now she can step onto the trail behind
+            float until = Time.time + 5f;
+            while (Time.time < until && !fig.activeSelf) { step(Time.deltaTime, false); yield return null; }
+            var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            string state = "mode " + typeof(EchoAI).GetField("mode", bf)?.GetValue(echo) + ", player " + cc.transform.position.ToString("F2");
+            Assert.IsTrue(fig.activeSelf, "she appears once the player has turned away; " + state);
+            var cam = PlayerCamera.Get(); var vp = cam.WorldToViewportPoint(echo.transform.position + Vector3.up * 1.2f);
+            Assert.IsTrue(vp.z < 0f || vp.x < 0f || vp.x > 1f, "and she appeared behind, not on screen");
+        }
+        finally { SubjectZeroSettings.Difficulty = was; }
+    }
+
+    [UnityTest]
+    public IEnumerator TreatmentLetterCanBeReachedAndRead()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Treatment");
+        var col = GameObject.Find("Props/Pinned letter (A3-3)").GetComponentInChildren<Collider>();
+        var c = col.bounds.center; var foot = new Vector3(c.x + 0.9f, 0f, c.z);
+        Physics.SyncTransforms();
+        Assert.IsFalse(Physics.CheckCapsule(foot + Vector3.up * 0.32f, foot + Vector3.up * 1.48f, 0.3f, ~0, QueryTriggerInteraction.Ignore), "there is room to stand in front of the letter");
+        var eye = foot + Vector3.up * 1.6f;
+        Assert.IsTrue(Physics.Raycast(eye, (c - eye).normalized, out var h, 2f, ~0, QueryTriggerInteraction.Ignore) && h.collider == col, "E reaches the letter from there");
+    }
 }

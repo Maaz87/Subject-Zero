@@ -53794,6 +53794,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SZ_WardScreen
       objectReference: {fileID: 0}
+    - target: {fileID: 584074098322838280, guid: d40a0b59e4072fd4e8e40532042217b2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
