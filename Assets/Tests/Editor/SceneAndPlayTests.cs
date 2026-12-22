@@ -538,4 +538,69 @@ public class PlayModeFlowTests
         var agent = warden.GetComponent<UnityEngine.AI.NavMeshAgent>();
         Assert.IsTrue(door.IsOpen, "the Warden opened the Records door on his way to the fuse box; he got to " + warden.transform.position.ToString("F1") + " path " + agent.pathStatus);
     }
+
+    static float Lowest(Transform model)
+    {
+        float low = 99f;
+        foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>()) { var m = new Mesh(); r.BakeMesh(m); foreach (var v in m.vertices) low = Mathf.Min(low, r.transform.TransformPoint(v).y); }
+        return low;
+    }
+
+    [UnityTest]
+    public IEnumerator NewBodiesRestOnTheFloorOrTable()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        // the Echo (Ward C): standing, then sitting on the floor
+        yield return Load("Ward");
+        var echo = Object.FindFirstObjectByType<EchoAI>(FindObjectsInactive.Include);
+        echo.enabled = false; echo.figure.SetActive(true);
+        var ea = echo.animator; ea.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        yield return Wait(1.0f);
+        float floorY = echo.transform.position.y;
+        Assert.That(Lowest(ea.transform) - floorY, Is.InRange(-0.06f, 0.08f), "the Echo stands on the floor");
+        ea.SetTrigger("Sit"); yield return Wait(2.0f);
+        Assert.That(Lowest(ea.transform) - floorY, Is.InRange(-0.08f, 0.1f), "and sits on it, not in it");
+        // the Listener (Basement)
+        yield return Load("Basement");
+        var lis = Object.FindFirstObjectByType<ListenerAI>(FindObjectsInactive.Include);
+        lis.gameObject.SetActive(true); lis.enabled = false;
+        var nav = lis.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (nav) nav.enabled = false;
+        lis.animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        yield return Wait(1.0f);
+        Assert.That(Lowest(lis.animator.transform) - lis.transform.position.y, Is.InRange(-0.06f, 0.08f), "the Listener stands on the floor");
+        // Callum on the procedure table in the CCTV footage
+        yield return Load("Treatment");
+        var set = GameObject.Find("Gameplay/CCTV footage set (hidden below)"); set.SetActive(true);
+        var model = set.transform.Find("Callum/Model"); model.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        yield return Wait(1.0f);
+        Assert.That(Lowest(model), Is.InRange(-39.14f, -39.04f), "Callum lies on the table top");
+    }
+
+    [UnityTest]
+    public IEnumerator ScalpelWakeUpSwingGrabCutAndFall()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Level_Demo");
+        var w = GameObject.Find("Warden"); if (w) w.SetActive(false);
+        var os = Object.FindFirstObjectByType<OpeningSequence>();
+        Assert.IsNotNull(os.armsAnimator, "the wake-up has its patient arms");
+        var scalpelOnTray = GameObject.Find("Wake-up props/Scalpel");
+        Assert.IsTrue(scalpelOnTray.activeInHierarchy, "the scalpel lies on the tray");
+        yield return Wait(3.0f);
+        int side = 1; float until = Time.time + 12f; bool reached = false;
+        System.Func<bool> inReach = () => os.armsAnimator.GetCurrentAnimatorStateInfo(0).IsName("Reach") || os.armsAnimator.GetNextAnimatorStateInfo(0).IsName("Reach");
+        while (!reached && Time.time < until)
+        {
+            os.SwingPress(side); side = -side;
+            float next = Time.time + 0.45f; while (Time.time < next) { yield return null; if (inReach()) reached = true; }
+        }
+        Assert.IsTrue(reached, "alternating A and D swings the player to the tray, and the hand reaches out at the top of the swing");
+        os.TakeScalpel(); yield return Wait(0.8f);
+        Assert.IsFalse(scalpelOnTray.activeInHierarchy, "the scalpel has left the tray");
+        yield return Wait(1.2f);
+        for (int i = 0; i < os.strokesToCut; i++) { os.Stroke(); yield return Wait(0.4f); }
+        yield return Wait(2.5f);
+        Assert.IsTrue(os.WakeFinished, "the strap snaps, the player falls and gets up free");
+        Assert.IsFalse(os.armsAnimator.GetComponentInChildren<SkinnedMeshRenderer>(true).gameObject.activeInHierarchy, "the wake-up arms are gone afterwards");
+    }
 }

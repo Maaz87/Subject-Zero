@@ -41,6 +41,15 @@ public class HUDPanel : MonoBehaviour
         if (holdFill != null && progress >= 0f) holdFill.fillAmount = Mathf.Clamp01(progress);
     }
 
+    /// <summary>The wake-up prompt with any label ("[A] [D]  Swing", "[Click]  Cut the strap") and its bar. Negative progress hides it.</summary>
+    public void SetWake(string label, float progress)
+    {
+        SetHold(progress);
+        if (holdPrompt == null || progress < 0f) return;
+        var t = holdPrompt.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (t != null && t.text != label) t.text = label;
+    }
+
     /// <summary>Shows a short notice top-right (for example "Checkpoint"). Can be called from a UnityEvent.</summary>
     public void ShowNotice(string text)
     {

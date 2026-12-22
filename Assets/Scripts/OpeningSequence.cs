@@ -37,6 +37,20 @@ public class OpeningSequence : MonoBehaviour
     [Tooltip("Optional: a Timeline played when the strap snaps (camera shake, sounds, lamp).")]
     public PlayableDirector releaseTimeline;
 
+    [Header("Scalpel wake-up (all motion is Animation clips; leave Arms empty for the old hold-E version)")]
+    [Tooltip("First-person patient arms: triggers Reach, Grab, Cut, Stroke, Gone.")]
+    public Animator armsAnimator;
+    [Tooltip("The scalpel in the right hand: trigger Show.")]
+    public Animator scalpelInHand;
+    [Tooltip("The instrument tray: trigger Take (scalpel off the tray, forceps fall).")]
+    public Animator trayAnimator;
+    [Tooltip("The ankle strap seen while cutting: int Stage 0..4 (0 hidden, 1 whole, 2 nicked, 3 deep, 4 snapped).")]
+    public Animator strapAnimator;
+    public int strokesToCut = 6;
+    [Tooltip("Swing build-up per alternating A/D press, and how fast it dies down.")]
+    public float swingPerPress = 0.2f, swingDecay = 0.18f;
+    public AudioSource takeSound, clatterSound, sawSound, footstepsAbove;
+
     [Header("Testing")]
     public bool skipWithBackspace = true;
 
@@ -47,6 +61,12 @@ public class OpeningSequence : MonoBehaviour
     Interactor interactor;
     float progress, delay, lastJolt;
     bool freed, finished;
+    enum Wake { Swing, Grab, Cut, Done }
+    Wake wake = Wake.Swing;
+    float swing, lastSidePress = -10f, cutReady, strokeCooldown;
+    int lastSide, strokes;
+    bool reaching;
+    bool Scalpel => armsAnimator != null && strapAnimator != null;
     bool hasJolt;
     GUIStyle style;
 
@@ -80,6 +100,7 @@ public class OpeningSequence : MonoBehaviour
                        || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Level_Demo";
         if (started)
         {
+            if (Scalpel) JumpToAfter();
             if (anim != null) anim.enabled = false;
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
@@ -104,11 +125,14 @@ public class OpeningSequence : MonoBehaviour
 
         if (skipWithBackspace && Keyboard.current != null && Keyboard.current.backspaceKey.wasPressedThisFrame)
         {
+            if (Scalpel) { wake = Wake.Done; JumpToAfter(); }
             Release();
             return;
         }
 
         if (delay > 0f) { delay -= Time.deltaTime; return; }
+
+        if (Scalpel) { UpdateScalpel(); return; }
 
         if (inputs.InteractHeld) progress += Time.deltaTime / holdSeconds;
         else progress = Mathf.Max(0f, progress - decayPerSecond * Time.deltaTime);
@@ -138,6 +162,89 @@ public class OpeningSequence : MonoBehaviour
         onReleased?.Invoke();
     }
 
+    // ---- the scalpel wake-up: swing to the tray, take the scalpel, curl up and cut the strap ----
+    // Input goes through these public steps so a test (or a cutscene) can drive the same path.
+
+    void UpdateScalpel()
+    {
+        switch (wake)
+        {
+            case Wake.Swing:
+                swing = Mathf.Max(0f, swing - swingDecay * Time.deltaTime);
+                float x = inputs.Move.x;
+                if (x < -0.5f) SwingPress(-1); else if (x > 0.5f) SwingPress(1);
+                anim.SetFloat("Swing", swing);
+                if (swing >= 0.95f && !reaching) { reaching = true; armsAnimator.SetTrigger("Reach"); }
+                if (swing >= 0.95f || reaching) { HUD("[E]  Take the scalpel", 1f); if (inputs.InteractPressed) TakeScalpel(); }
+                else HUD("[A]  [D]  Swing towards the tray", swing);
+                break;
+            case Wake.Grab:
+                cutReady -= Time.deltaTime;
+                if (cutReady <= 0f) { wake = Wake.Cut; anim.SetTrigger("Curl"); armsAnimator.SetTrigger("Cut"); strapAnimator.SetInteger("Stage", 1); }
+                HUD("", -1f);
+                break;
+            case Wake.Cut:
+                strokeCooldown -= Time.deltaTime;
+                HUD("[Click]  Cut the strap", strokes / (float)strokesToCut);
+                bool click = inputs.ThrowPressed || (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame) || inputs.InteractPressed;
+                if (click) Stroke();
+                break;
+        }
+    }
+
+    /// <summary>One A (-1) or D (+1) press. Alternating sides in rhythm builds the swing; the same side twice does little.</summary>
+    public void SwingPress(int side)
+    {
+        if (wake != Wake.Swing || side == lastSide) return;
+        float gap = Time.time - lastSidePress;
+        swing = Mathf.Clamp01(swing + (gap > 0.2f && gap < 1.4f ? swingPerPress : swingPerPress * 0.4f));
+        lastSide = side; lastSidePress = Time.time;
+        if (hasJolt && swing > 0.4f) anim.SetTrigger("Jolt");
+        if (creakSound != null && !creakSound.isPlaying) creakSound.Play();
+        onStruggle?.Invoke();
+    }
+
+    /// <summary>E at the top of the swing: the hand closes on the scalpel and the forceps fall.</summary>
+    public void TakeScalpel()
+    {
+        if (wake != Wake.Swing) return;
+        wake = Wake.Grab; cutReady = 1.1f; swing = 0f;
+        anim.SetFloat("Swing", 0f);
+        armsAnimator.SetTrigger("Grab");
+        if (scalpelInHand != null) scalpelInHand.SetTrigger("Show");
+        if (trayAnimator != null) trayAnimator.SetTrigger("Take");
+        if (takeSound != null) takeSound.Play();
+        if (clatterSound != null) clatterSound.PlayDelayed(0.25f);
+    }
+
+    /// <summary>One cut at the strap. Halfway through, something walks overhead; the last one snaps it.</summary>
+    public void Stroke()
+    {
+        if (wake != Wake.Cut || strokeCooldown > 0f) return;
+        strokeCooldown = 0.32f; strokes++;
+        armsAnimator.SetTrigger("Stroke");
+        if (sawSound != null) sawSound.Play();
+        if (hasJolt) anim.SetTrigger("Jolt");
+        int stage = strokes >= strokesToCut ? 4 : 1 + strokes * 3 / strokesToCut;
+        strapAnimator.SetInteger("Stage", Mathf.Clamp(stage, 1, 4));
+        if (strokes == strokesToCut / 2 && footstepsAbove != null) footstepsAbove.Play();
+        if (strokes >= strokesToCut) { wake = Wake.Done; armsAnimator.SetTrigger("Gone"); HUD("", -1f); Release(); }
+    }
+
+    public bool WakeFinished => finished;
+    public float SwingAmount => swing;
+
+    /// <summary>The wake-up already happened (a loaded game, or skipped): arms gone, strap gone, scalpel off the tray.</summary>
+    void JumpToAfter()
+    {
+        if (armsAnimator != null) armsAnimator.Play("Gone", 0, 1f);
+        if (strapAnimator != null) strapAnimator.SetInteger("Stage", 0);
+        if (trayAnimator != null) trayAnimator.Play("Taken", 0, 1f);
+        HUD("", -1f);
+    }
+
+    void HUD(string label, float p) { if (HUDPanel.Instance != null) HUDPanel.Instance.SetWake(label, p); }
+
     // ---- called by Animation Events inside the "Free" clip ----
 
     public void OnLanded()
@@ -160,7 +267,7 @@ public class OpeningSequence : MonoBehaviour
 
     void OnGUI()
     {
-        if (freed || delay > 0f) return;
+        if (freed || delay > 0f || Scalpel) return;
         if (HUDPanel.Instance != null && HUDPanel.Instance.holdPrompt != null) return;   // the Canvas shows it
 
         if (style == null)

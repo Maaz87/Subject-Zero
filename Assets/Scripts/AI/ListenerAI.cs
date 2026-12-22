@@ -32,6 +32,9 @@ public class ListenerAI : MonoBehaviour
 
     [Header("Lines (TTS placeholders, subtitled)")]
     public Line counting, quiet, whosThere, there, nothingThere, caught, kitchen, lost;
+    [Tooltip("L-7, said instead of the kitchen line every other time a very loud noise is close.")]
+    public Line home;
+    bool saidKitchenLast;
     public float countEvery = 14f;
 
     public UnityEvent onCaught;
@@ -69,7 +72,11 @@ public class ListenerAI : MonoBehaviour
             if (state == State.Hunt) { target = pos; agent.SetDestination(pos); return; }
         }
         if (state == State.Hunt) return;
-        if (loud >= 0.95f && d < 6f) Say(kitchen);
+        if (loud >= 0.95f && d < 6f)
+        {
+            bool useHome = saidKitchenLast && home != null && home.clip != null;
+            Say(useHome ? home : kitchen); saidKitchenLast = !useHome;
+        }
         EnterInvestigate(pos, !byPlayer);
     }
 
