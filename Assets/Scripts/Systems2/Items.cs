@@ -21,8 +21,8 @@ public static class Items
 {
     public static readonly List<ItemDef> All = new List<ItemDef>
     {
-        I("flashlight", "Flashlight", "A heavy rubber torch. The batteries do not last.", "flashlight", "[F] Light   [R] Swap battery", ItemKind.Tool, w => w.hasFlashlight ? 1 : 0),
-        I("battery", "Battery", "Spare cell for the flashlight. Press R to swap when the light runs low.", "battery", "[R] Swap into the flashlight", ItemKind.Tool, w => w.batteries),
+        I("flashlight", "Flashlight", "A heavy rubber torch. The batteries do not last.", "flashlight", "[F] Light   [R] Swap battery   [H] Hands free", ItemKind.Tool, w => w.hasFlashlight ? 1 : 0),
+        I("battery", "Battery", "Spare cell for the flashlight. Press R to swap when the light runs low.", "battery", "Hold the flashlight, then [R] to swap", ItemKind.Tool, w => w.batteries),
         I("tin", "Tin can", "Empty and rattling. Throw it and something will go to the noise.", "tin", "[Left click] Throw", ItemKind.Throwable, w => w.tinInHand ? 1 : 0),
         I("rec_key", "REC. Key", "Brass key on a paper tag: RECORDS.", "rec_key", "Opens its door when you use the door", ItemKind.Key, w => w.hasRecKey && !w.Has(WorldState.Visited("Ward")) ? 1 : 0),
         I("hub_fuse", "Fuse", "A ceramic cartridge fuse. The Hub's fuse box is missing one.", "fuse", "Use the fuse box", ItemKind.Puzzle, w => w.hasFuse && !w.powerRestored ? 1 : 0),
@@ -62,6 +62,8 @@ public static class Items
 public static class HeldItem
 {
     public static string Selected;
+    /// <summary>Hands free (H): nothing is held, though Selected remembers what to take out again.</summary>
+    public static bool EmptyHands;
     public static event Action<ItemDef> Picked;      // a new item arrived (the HUD shows a toast)
 
     static HashSet<string> last = new HashSet<string>();
@@ -79,7 +81,7 @@ public static class HeldItem
             bool isNew = !last.Contains(c.Key.id) || c.Value > before;
             if (isNew && primed)
             {
-                if (c.Key.kind != ItemKind.Tool || c.Key.id == "flashlight") Selected = c.Key.id;
+                if (c.Key.kind != ItemKind.Tool || c.Key.id == "flashlight") { Selected = c.Key.id; EmptyHands = false; }
                 if (announce) Picked?.Invoke(c.Key);
             }
         }
@@ -88,17 +90,24 @@ public static class HeldItem
         primed = true;
         if (Selected != null && !now.Contains(Selected)) Selected = null;
         if (Selected == null && carried.Count > 0) Selected = (now.Contains("flashlight") ? "flashlight" : carried[0].Key.id);
-        return Selected == null ? null : Items.Find(Selected);
+        return Selected == null || EmptyHands ? null : Items.Find(Selected);
     }
 
+    /// <summary>This item is the one in hand right now.</summary>
+    public static bool InHand(string id) => !EmptyHands && Selected == id;
+
+    /// <summary>H: put everything away, or take the last item out again.</summary>
+    public static void ToggleEmpty() { EmptyHands = !EmptyHands; }
+
     /// <summary>Forget what was carried (new game, load) so nothing is announced as new.</summary>
-    public static void Reset() { primed = false; last.Clear(); lastCount.Clear(); }
+    public static void Reset() { primed = false; last.Clear(); lastCount.Clear(); EmptyHands = false; }
 
     public static void Cycle(WorldState w, int dir)
     {
         var carried = Items.Carried(w);
         if (carried.Count == 0) return;
         int i = carried.FindIndex(c => c.Key.id == Selected);
+        if (EmptyHands) { EmptyHands = false; return; }        // the wheel takes the last item out again
         i = (i + dir + carried.Count) % carried.Count;
         Selected = carried[i].Key.id;
     }
@@ -106,8 +115,8 @@ public static class HeldItem
     public static void Pick(WorldState w, int index)
     {
         var carried = Items.Carried(w);
-        if (index >= 0 && index < carried.Count) Selected = carried[index].Key.id;
+        if (index >= 0 && index < carried.Count) { Selected = carried[index].Key.id; EmptyHands = false; }
     }
 
-    public static bool CanThrow => Selected == "tin";
+    public static bool CanThrow => !EmptyHands && Selected == "tin";
 }

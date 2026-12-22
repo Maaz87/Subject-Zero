@@ -4705,6 +4705,11 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!95 &244953754 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 23597550464531401, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
+  m_PrefabInstance: {fileID: 749373582}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &247007431
 GameObject:
   m_ObjectHideFlags: 0
@@ -13194,11 +13199,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightController
   beam: {fileID: 749373584}
+  view: {fileID: 244953754}
   startCharge: 70
   drainPerSecond: 0.4
   batteryRestore: 50
   maxBatteries: 3
-  swapTime: 1.2
+  swapTime: 2.3666668
   notNeededAbove: 90
   flickerBelow: 25
   dimBelow: 10

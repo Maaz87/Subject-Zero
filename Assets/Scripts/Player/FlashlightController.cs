@@ -12,13 +12,15 @@ public class FlashlightController : MonoBehaviour
 {
     [Header("References")]
     public Light beam;                       // the Spot Light under FlashlightHolder
+    [Tooltip("The first-person hands and torch: bool InHand, bool On, trigger Reload (all motion in its clips).")]
+    public Animator view;
 
     [Header("Charge rules")]
     public float startCharge = 70f;          // percent when first picked up
     public float drainPerSecond = 0.4f;      // percent per second while on (full charge = about 4 minutes)
     public float batteryRestore = 50f;       // percent each battery gives
     public int maxBatteries = 3;
-    public float swapTime = 1.2f;            // seconds the swap takes
+    public float swapTime = 2.4f;            // seconds the swap takes (the length of the view's Reload clip)
     public float notNeededAbove = 90f;       // swap refused at or above this charge
     public float flickerBelow = 25f;
     public float dimBelow = 10f;
@@ -30,7 +32,9 @@ public class FlashlightController : MonoBehaviour
     [SerializeField] int batteries;
 
     public bool HasFlashlight => hasFlashlight;
-    public bool IsOn => isOn && !swapping;
+    public bool IsOn => isOn && !swapping && InHand;
+    /// <summary>The flashlight is the item in hand (not put away, not hands free).</summary>
+    public bool InHand => hasFlashlight && HeldItem.InHand("flashlight");
     public float Charge => charge;
     public int Batteries => batteries;
 
@@ -53,10 +57,20 @@ public class FlashlightController : MonoBehaviour
 
     void Update()
     {
-        if (!hasFlashlight) return;
+        if (!hasFlashlight) { SetView(false); return; }
 
-        if (input.FlashlightPressed && !swapping) Toggle();
-        if (input.ReloadPressed && !swapping) StartSwap();
+        bool hand = InHand;
+        if (!hand && isOn && !swapping) { isOn = false; Changed?.Invoke(); }     // put away: the light goes off
+        if (!hand && swapping) { swapping = false; Changed?.Invoke(); }          // put away mid-swap: the old cell stays in
+        if (input.FlashlightPressed && !swapping)
+        {
+            if (hand) Toggle(); else Message?.Invoke("Take the flashlight in hand first");
+        }
+        if (input.ReloadPressed && !swapping)
+        {
+            if (hand) StartSwap(); else Message?.Invoke("Hold the flashlight to swap a battery");
+        }
+        SetView(hand);
 
         if (swapping)
         {
@@ -139,6 +153,7 @@ public class FlashlightController : MonoBehaviour
         if (charge >= notNeededAbove) { Message?.Invoke("Not needed yet"); return; }
         swapping = true;
         swapTimer = swapTime;
+        if (view != null) view.SetTrigger("Reload");
         Changed?.Invoke();
     }
 
@@ -148,6 +163,13 @@ public class FlashlightController : MonoBehaviour
         batteries--;
         charge = Mathf.Min(100f, charge + batteryRestore);
         Changed?.Invoke();
+    }
+
+    void SetView(bool hand)
+    {
+        if (view == null) return;
+        view.SetBool("InHand", hand);
+        view.SetBool("On", IsOn);
     }
 
     void ApplyBeam()

@@ -61443,6 +61443,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2786014266057401087, guid: 38335afdb4b066e4a986167931a21764, type: 3}
   m_PrefabInstance: {fileID: 1314358713}
   m_PrefabAsset: {fileID: 0}
+--- !u!95 &1320808848 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 23597550464531401, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
+  m_PrefabInstance: {fileID: 1968887588}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1324223335
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -97302,11 +97307,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightController
   beam: {fileID: 1968887590}
+  view: {fileID: 1320808848}
   startCharge: 70
   drainPerSecond: 0.4
   batteryRestore: 50
   maxBatteries: 3
-  swapTime: 1.2
+  swapTime: 2.3666668
   notNeededAbove: 90
   flickerBelow: 25
   dimBelow: 10

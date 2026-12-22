@@ -169,6 +169,7 @@ public class GameHUD : MonoBehaviour
         if (!uiOpen && kb != null)
         {
             if (kb.jKey.wasPressedThisFrame && !(GameMenu.Instance != null && GameMenu.Instance.IsOpen)) ShowObjective();
+            if (kb.hKey.wasPressedThisFrame && !CodeOpen() && Items.Carried(w).Count > 0) HeldItem.ToggleEmpty();
             for (int i = 0; i < 4; i++)
                 if (kb[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame && !CodeOpen()) HeldItem.Pick(w, i);
         }
@@ -217,9 +218,19 @@ public class GameHUD : MonoBehaviour
 
     void UpdateHand(WorldState w, ItemDef held)
     {
-        handCard.gameObject.SetActive(held != null);
         var carried = Items.Carried(w);
         handSlots.text = "";
+        if (held == null && HeldItem.EmptyHands && carried.Count > 0)
+        {
+            // hands free: the card stays, empty, so the player knows where the items went
+            handCard.gameObject.SetActive(true);
+            if (lastHand != "") { lastHand = ""; handIcon.sprite = null; handIcon.enabled = false; }
+            handName.text = "Hands free"; handCount.text = "";
+            handHint.text = "[H] or the wheel to take an item out";
+            chargeBar.gameObject.SetActive(false); chargeBack.gameObject.SetActive(false);
+            return;
+        }
+        handCard.gameObject.SetActive(held != null);
         if (held == null) return;
         if (held.id != lastHand) { lastHand = held.id; handIcon.sprite = Items.Icon(held.icon); handIcon.enabled = handIcon.sprite != null; }
         handName.text = held.name;

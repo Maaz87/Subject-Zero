@@ -587,6 +587,14 @@ public class PlayModeFlowTests
         var scalpelOnTray = GameObject.Find("Wake-up props/Scalpel");
         Assert.IsTrue(scalpelOnTray.activeInHierarchy, "the scalpel lies on the tray");
         yield return Wait(3.0f);
+        // the chain, the strap and the patient's legs hang in the room, seen by looking up past the feet
+        Assert.IsNotNull(os.hangRig, "the hang rig is wired");
+        var torn = os.hangRig.GetComponentsInChildren<Transform>(true).First(t => t.name == "StrapTorn").gameObject;
+        var whole = os.hangRig.GetComponentsInChildren<Transform>(true).First(t => t.name == "StrapWhole").gameObject;
+        Assert.IsTrue(whole.activeInHierarchy && !torn.activeInHierarchy, "the strap is whole round the ankles while hanging");
+        var look = Object.FindFirstObjectByType<PlayerLook>();
+        Assert.IsTrue(look.Hanging && look.lookEnabled, "the head can turn while hanging");
+        Shot("wake_ahead"); look.Pitch = -70f; yield return null; Shot("wake_lookup"); look.Pitch = 0f;
         int side = 1; float until = Time.time + 12f; bool reached = false;
         System.Func<bool> inReach = () => os.armsAnimator.GetCurrentAnimatorStateInfo(0).IsName("Reach") || os.armsAnimator.GetNextAnimatorStateInfo(0).IsName("Reach");
         while (!reached && Time.time < until)
@@ -594,7 +602,7 @@ public class PlayModeFlowTests
             os.SwingPress(side); side = -side;
             float next = Time.time + 0.45f; while (Time.time < next) { yield return null; if (inReach()) reached = true; }
         }
-        Assert.IsTrue(reached, "alternating A and D swings the player to the tray, and the hand reaches out at the top of the swing");
+        Assert.IsTrue(reached, "pressing W in rhythm swings the player to the tray, and the hand reaches out at the top of the swing");
         os.TakeScalpel(); yield return Wait(0.8f);
         Assert.IsFalse(scalpelOnTray.activeInHierarchy, "the scalpel has left the tray");
         yield return Wait(1.2f);
@@ -602,5 +610,45 @@ public class PlayModeFlowTests
         yield return Wait(2.5f);
         Assert.IsTrue(os.WakeFinished, "the strap snaps, the player falls and gets up free");
         Assert.IsFalse(os.armsAnimator.GetComponentInChildren<SkinnedMeshRenderer>(true).gameObject.activeInHierarchy, "the wake-up arms are gone afterwards");
+        Assert.IsFalse(os.strapAnimator.GetComponentsInChildren<Renderer>().Any(r => r.enabled && r.gameObject.activeInHierarchy), "the cut strap is no longer stuck to the screen");
+        Assert.IsTrue(torn.activeInHierarchy && !whole.activeInHierarchy, "the torn end stays on the chain");
+        Assert.IsFalse(look.Hanging, "the head look is back to normal after the fall");
+        look.Pitch = -60f; yield return null; Shot("wake_after_up"); look.Pitch = 0f;
+    }
+
+    [UnityTest]
+    public IEnumerator FlashlightOnlyWorksInHandAndHandsFree()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Level_Demo");
+        var w = GameObject.Find("Warden"); if (w) w.SetActive(false);
+        var os = Object.FindFirstObjectByType<OpeningSequence>(); if (os) os.enabled = false;
+        var fl = Object.FindFirstObjectByType<FlashlightController>();
+        Assert.IsNotNull(fl.view, "the flashlight hands are wired");
+        fl.Restore(true, 50f, 1);
+        HeldItem.Reset(); HeldItem.Selected = "flashlight"; HeldItem.EmptyHands = false;
+        yield return Wait(1.0f);
+        Assert.IsTrue(fl.InHand, "the flashlight is in hand");
+        Assert.IsTrue(fl.view.GetCurrentAnimatorStateInfo(0).IsName("Hold"), "the hands raise the flashlight");
+        Shot("torch_hold");
+        fl.view.SetTrigger("Reload"); yield return Wait(0.8f); Shot("torch_reload_a"); yield return Wait(0.8f); Shot("torch_reload_b"); yield return Wait(1.2f);
+        HeldItem.ToggleEmpty(); yield return Wait(0.8f);
+        Assert.IsFalse(fl.InHand, "hands free: nothing in hand");
+        Assert.IsFalse(fl.IsOn, "the light cannot be on when it is not in hand");
+        Assert.IsTrue(fl.view.GetCurrentAnimatorStateInfo(0).IsName("Away"), "the hands go down");
+        Assert.IsNull(HeldItem.Refresh(WorldState.Capture(), false), "the HUD shows nothing held");
+        HeldItem.Cycle(WorldState.Capture(), 1);
+        Assert.IsFalse(HeldItem.EmptyHands, "the wheel takes the item out again");
+        HeldItem.Reset(); HeldItem.Selected = null;
+    }
+
+    static void Shot(string name)
+    {
+        var pl = Object.FindFirstObjectByType<PlayerLook>(); var cam = pl != null ? pl.GetComponentInChildren<Camera>() : Camera.main; if (cam == null) return;
+        var rt = new RenderTexture(1280, 720, 24); var keep = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+        var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+        System.IO.Directory.CreateDirectory(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "SZShots"));
+        System.IO.File.WriteAllBytes(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "SZShots", name + ".png"), tex.EncodeToPNG());
+        RenderTexture.active = null; cam.targetTexture = keep; Object.DestroyImmediate(rt); Object.DestroyImmediate(tex);
     }
 }

@@ -16,8 +16,18 @@ public class PlayerLook : MonoBehaviour
     public float maxPitch = 80f;
     public bool lookEnabled = true;       // the opening sequence turns this off
 
+    [Header("Hanging upside down (the wake-up)")]
+    public float hangYawLimit = 30f;      // left/right, applied to CameraRoot so the body stays facing the tray
+    public float hangUpLimit = 75f;       // towards the feet, the chain and the ceiling
+    public float hangDownLimit = 30f;     // towards the floor
+
     PlayerInputs input;
-    float pitch;
+    float pitch, hangYaw;
+    bool hanging, easing;
+
+    /// <summary>Set by the opening while the player hangs: the view is rolled 180, so both mouse axes are flipped
+    /// to feel natural, and yaw turns only the head. Turning it off eases the head back to straight ahead.</summary>
+    public bool Hanging { get => hanging; set => hanging = value; }
 
     void Awake()
     {
@@ -31,6 +41,14 @@ public class PlayerLook : MonoBehaviour
 
         void Update()
     {
+        if (!hanging && easing && cameraRoot != null)
+        {
+            // back to straight ahead after hanging (about a third of a second)
+            hangYaw = Mathf.MoveTowards(hangYaw, 0f, 120f * Time.deltaTime);
+            pitch = Mathf.MoveTowards(pitch, 0f, 120f * Time.deltaTime);
+            cameraRoot.localRotation = Quaternion.Euler(pitch, hangYaw, 0f);
+            if (hangYaw == 0f && pitch == 0f) easing = false;
+        }
         if (!lookEnabled) return;
 
         // Esc frees the mouse, a left click grabs it again (handy while testing in the Editor).
@@ -46,6 +64,14 @@ public class PlayerLook : MonoBehaviour
         float degPerPixel = PlayerPrefs.HasKey("SZ_Sens") ? SubjectZeroSettings.LookDegreesPerPixel : sensitivity;
         Vector2 delta = input.Look * degPerPixel;
         if (SubjectZeroSettings.InvertY) delta.y = -delta.y;
+        if (hanging)
+        {
+            easing = true;
+            hangYaw = Mathf.Clamp(hangYaw - delta.x, -hangYawLimit, hangYawLimit);
+            pitch = Mathf.Clamp(pitch + delta.y, -hangUpLimit, hangDownLimit);
+            cameraRoot.localRotation = Quaternion.Euler(pitch, hangYaw, 0f);
+            return;
+        }
         transform.Rotate(0f, delta.x, 0f);
         pitch = Mathf.Clamp(pitch - delta.y, -maxPitch, maxPitch);
         cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);

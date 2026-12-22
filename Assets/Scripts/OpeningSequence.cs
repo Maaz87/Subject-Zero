@@ -47,7 +47,9 @@ public class OpeningSequence : MonoBehaviour
     [Tooltip("The ankle strap seen while cutting: int Stage 0..4 (0 hidden, 1 whole, 2 nicked, 3 deep, 4 snapped).")]
     public Animator strapAnimator;
     public int strokesToCut = 6;
-    [Tooltip("Swing build-up per alternating A/D press, and how fast it dies down.")]
+    [Tooltip("The chain, ankle strap and legs hanging from the ceiling hook (world space): float Swing, trigger Cut.")]
+    public Animator hangRig;
+    [Tooltip("Swing build-up per W press in rhythm, and how fast it dies down.")]
     public float swingPerPress = 0.2f, swingDecay = 0.18f;
     public AudioSource takeSound, clatterSound, sawSound, footstepsAbove;
 
@@ -64,7 +66,8 @@ public class OpeningSequence : MonoBehaviour
     enum Wake { Swing, Grab, Cut, Done }
     Wake wake = Wake.Swing;
     float swing, lastSidePress = -10f, cutReady, strokeCooldown;
-    int lastSide, strokes;
+    int strokes;
+    bool wasForward;
     bool reaching;
     bool Scalpel => armsAnimator != null && strapAnimator != null;
     bool hasJolt;
@@ -114,7 +117,8 @@ public class OpeningSequence : MonoBehaviour
 
     void Lock(bool locked)
     {
-        if (look != null) look.lookEnabled = !locked;
+        // the scalpel wake-up lets the head turn a little while hanging, so the chain and strap above can be seen
+        if (look != null) { look.lookEnabled = !locked || Scalpel; look.Hanging = locked && Scalpel; }
         if (move != null) move.moveEnabled = !locked;
         if (interactor != null) interactor.enabled = !locked;
     }
@@ -155,6 +159,7 @@ public class OpeningSequence : MonoBehaviour
     void Release()
     {
         freed = true;
+        if (look != null) { look.Hanging = false; look.lookEnabled = false; }   // eases back to straight ahead for the fall
         if (HUDPanel.Instance != null) HUDPanel.Instance.SetHold(-1f);
         if (snapSound != null) snapSound.Play();
         anim.SetTrigger("Free");
@@ -171,16 +176,18 @@ public class OpeningSequence : MonoBehaviour
         {
             case Wake.Swing:
                 swing = Mathf.Max(0f, swing - swingDecay * Time.deltaTime);
-                float x = inputs.Move.x;
-                if (x < -0.5f) SwingPress(-1); else if (x > 0.5f) SwingPress(1);
+                bool w = inputs.Move.y > 0.5f;              // W only: the tray is straight ahead
+                if (w && !wasForward) SwingPress(1);
+                wasForward = w;
                 anim.SetFloat("Swing", swing);
+                if (hangRig != null) hangRig.SetFloat("Swing", swing);
                 if (swing >= 0.95f && !reaching) { reaching = true; armsAnimator.SetTrigger("Reach"); }
                 if (swing >= 0.95f || reaching) { HUD("[E]  Take the scalpel", 1f); if (inputs.InteractPressed) TakeScalpel(); }
-                else HUD("[A]  [D]  Swing towards the tray", swing);
+                else HUD("[W]  Swing towards the tray", swing);
                 break;
             case Wake.Grab:
                 cutReady -= Time.deltaTime;
-                if (cutReady <= 0f) { wake = Wake.Cut; anim.SetTrigger("Curl"); armsAnimator.SetTrigger("Cut"); strapAnimator.SetInteger("Stage", 1); }
+                if (cutReady <= 0f) { wake = Wake.Cut; anim.SetTrigger("Curl"); armsAnimator.SetTrigger("Cut"); strapAnimator.SetInteger("Stage", 1); if (hangRig != null) hangRig.SetTrigger("Curl"); }
                 HUD("", -1f);
                 break;
             case Wake.Cut:
@@ -192,15 +199,15 @@ public class OpeningSequence : MonoBehaviour
         }
     }
 
-    /// <summary>One A (-1) or D (+1) press. Alternating sides in rhythm builds the swing; the same side twice does little.</summary>
+    /// <summary>One W press (side is ignored; kept so tests and cutscenes can call it). Presses in rhythm build the swing,
+    /// mashing does little. Silent: the creak is gone.</summary>
     public void SwingPress(int side)
     {
-        if (wake != Wake.Swing || side == lastSide) return;
+        if (wake != Wake.Swing) return;
         float gap = Time.time - lastSidePress;
         swing = Mathf.Clamp01(swing + (gap > 0.2f && gap < 1.4f ? swingPerPress : swingPerPress * 0.4f));
-        lastSide = side; lastSidePress = Time.time;
+        lastSidePress = Time.time;
         if (hasJolt && swing > 0.4f) anim.SetTrigger("Jolt");
-        if (creakSound != null && !creakSound.isPlaying) creakSound.Play();
         onStruggle?.Invoke();
     }
 
@@ -213,8 +220,7 @@ public class OpeningSequence : MonoBehaviour
         armsAnimator.SetTrigger("Grab");
         if (scalpelInHand != null) scalpelInHand.SetTrigger("Show");
         if (trayAnimator != null) trayAnimator.SetTrigger("Take");
-        if (takeSound != null) takeSound.Play();
-        if (clatterSound != null) clatterSound.PlayDelayed(0.25f);
+        // silent on purpose: the scalpel ring and forceps clatter sounded like beeping (takeSound / clatterSound left unplayed)
     }
 
     /// <summary>One cut at the strap. Halfway through, something walks overhead; the last one snaps it.</summary>
@@ -228,8 +234,16 @@ public class OpeningSequence : MonoBehaviour
         int stage = strokes >= strokesToCut ? 4 : 1 + strokes * 3 / strokesToCut;
         strapAnimator.SetInteger("Stage", Mathf.Clamp(stage, 1, 4));
         if (strokes == strokesToCut / 2 && footstepsAbove != null) footstepsAbove.Play();
-        if (strokes >= strokesToCut) { wake = Wake.Done; armsAnimator.SetTrigger("Gone"); HUD("", -1f); Release(); }
+        if (strokes >= strokesToCut)
+        {
+            wake = Wake.Done; armsAnimator.SetTrigger("Gone"); HUD("", -1f);
+            if (hangRig != null) { hangRig.SetFloat("Swing", 0f); hangRig.SetTrigger("Cut"); }
+            Invoke(nameof(HideStrapView), 0.35f);       // the snapped strap leaves the screen; its torn end stays on the chain
+            Release();
+        }
     }
+
+    void HideStrapView() { if (strapAnimator != null) strapAnimator.SetInteger("Stage", 0); }
 
     public bool WakeFinished => finished;
     public float SwingAmount => swing;
@@ -240,6 +254,7 @@ public class OpeningSequence : MonoBehaviour
         if (armsAnimator != null) armsAnimator.Play("Gone", 0, 1f);
         if (strapAnimator != null) strapAnimator.SetInteger("Stage", 0);
         if (trayAnimator != null) trayAnimator.Play("Taken", 0, 1f);
+        if (hangRig != null) hangRig.Play("Cut", 0, 1f);
         HUD("", -1f);
     }
 
