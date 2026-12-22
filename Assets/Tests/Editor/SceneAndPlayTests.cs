@@ -513,4 +513,29 @@ public class PlayModeFlowTests
         foreach (var c in ec.choices) CollectionAssert.Contains(labels, c.label, "it lists " + c.label);
         Assert.AreEqual(CursorLockMode.None, Cursor.lockState, "the mouse is free to click");
     }
+
+    [UnityTest]
+    public IEnumerator FuseBringsTheWardenWhoOpensTheRecordsDoor()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Level_Demo");
+        var os = Object.FindFirstObjectByType<OpeningSequence>();
+        if (os != null) { var a = os.GetComponent<Animator>(); if (a) a.enabled = false; os.transform.localRotation = Quaternion.identity; os.enabled = false; }
+        var warden = Object.FindFirstObjectByType<WardenAI>();
+        Assert.IsNotNull(warden.GetComponent<WardenDoors>(), "the Warden can open doors");
+        warden.GetComponentInChildren<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        var door = GameObject.Find("Props/Door pivot (Records_Door_Hinge)/Records_Door_Hinge").GetComponent<Door>();
+        door.animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        door.Unlock(); door.Close();
+        var box = GameObject.Find("Props/Fuse box");
+        Place(new Vector3(11.9f, 0f, -45.5f), 270f, 0f);                                                    // the player stands at the fuse box
+        PlayerState.IsHidden = true;                                                                             // keep the test about the door, not the catch
+        GameState.Instance.TakeFuse();
+        Object.FindFirstObjectByType<FuseBox>().Interact(null);
+        float until = Time.time + 60f;
+        while (!door.IsOpen && Time.time < until) yield return null;
+        PlayerState.IsHidden = false;
+        var agent = warden.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        Assert.IsTrue(door.IsOpen, "the Warden opened the Records door on his way to the fuse box; he got to " + warden.transform.position.ToString("F1") + " path " + agent.pathStatus);
+    }
 }

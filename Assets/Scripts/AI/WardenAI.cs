@@ -229,6 +229,17 @@ public class WardenAI : MonoBehaviour
         }
     }
 
+    /// <summary>He heard something there (the fuse going in): walk over and look. Call from an Inspector event.</summary>
+    public void InvestigateNoise(Transform where)
+    {
+        if (where == null || state == State.Hunt || state == State.Caught) return;
+        if (state != State.Investigate) onBeamNoticed?.Invoke();
+        state = State.Investigate;
+        agent.speed = investigateSpeed;
+        lastSeen = where.position;
+        agent.SetDestination(lastSeen);
+    }
+
     void EnterInvestigate()
     {
         if (state != State.Investigate) onBeamNoticed?.Invoke();
