@@ -21,6 +21,8 @@ public class CorruptionManager : MonoBehaviour
     public Volume corruptionVolume;              // a URP Volume with Vignette and/or Color Adjustments
     public float maxVolumeWeight = 0.6f;
     public float smoothing = 1.5f;
+    [Tooltip("How strong the look is (up) for a corruption value from 0 to 100 (across, as 0 to 1). Gentle early on, extreme only near the end.")]
+    public AnimationCurve look = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.25f, 0.12f), new Keyframe(0.5f, 0.3f), new Keyframe(0.8f, 0.7f), new Keyframe(1f, 1f));
 
     [Header("Events")]
     public float eventCooldown = 20f;
@@ -76,6 +78,6 @@ public class CorruptionManager : MonoBehaviour
     void Update()
     {
         shown = Mathf.Lerp(shown, value / 100f, Time.deltaTime * smoothing);
-        if (corruptionVolume != null) corruptionVolume.weight = shown * maxVolumeWeight;
+        if (corruptionVolume != null) corruptionVolume.weight = Mathf.Clamp01(look.Evaluate(shown)) * maxVolumeWeight;
     }
 }

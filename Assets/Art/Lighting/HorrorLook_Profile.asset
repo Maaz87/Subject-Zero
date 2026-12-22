@@ -15,10 +15,10 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: -0.3
+    m_Value: 0.8
   contrast:
     m_OverrideState: 1
-    m_Value: 18
+    m_Value: 6
   colorFilter:
     m_OverrideState: 1
     m_Value: {r: 0.86, g: 0.94, b: 1, a: 1}
@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: -30
+    m_Value: -20
 --- !u!114 &1002
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -49,7 +49,7 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.42
+    m_Value: 0.34
   smoothness:
     m_OverrideState: 1
     m_Value: 0.5
@@ -96,7 +96,7 @@ MonoBehaviour:
   active: 1
   mode:
     m_OverrideState: 1
-    m_Value: 2
+    m_Value: 1
   neutralHDRRangeReductionMode:
     m_OverrideState: 0
     m_Value: 2
@@ -189,4 +189,3 @@ MonoBehaviour:
   - {fileID: 1003}
   - {fileID: 1004}
   - {fileID: 1005}
-  - {fileID: 0}

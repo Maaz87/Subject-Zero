@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 
 /// <summary>
-/// The wake-up: the player hangs upside down, holds E to break the strap, falls, and the emergency lamp dies.
+/// The wake-up: the player hangs upside down, holds E to break the strap, falls, and the emergency lamp starts to fail.
 /// THE MOTION IS ANIMATION, NOT CODE. Put this script on BobPivot, next to an Animator that has:
 ///   - a looping default state (the upside-down sway),
 ///   - a trigger "Free" that goes to a clip rolling the camera 180 to 0 and dropping it,
@@ -23,7 +23,8 @@ public class OpeningSequence : MonoBehaviour
     public float startDelay = 2.5f;                 // wait for the fade-in before showing the prompt
 
     [Header("Optional sounds and the lamp")]
-    public LightFlicker emergencyLamp;              // dies on landing
+    public LightFlicker emergencyLamp;              // starts failing on landing
+    [Range(0f, 1f)] public float lampAfterLanding = 0.4f;   // how much of its light is left (0 = it dies)
     public AudioSource creakSound;
     public AudioSource snapSound;
     public AudioSource thudSound;
@@ -142,7 +143,11 @@ public class OpeningSequence : MonoBehaviour
     public void OnLanded()
     {
         if (thudSound != null) thudSound.Play();
-        if (emergencyLamp != null) emergencyLamp.Kill();
+        if (emergencyLamp != null)
+        {
+            if (lampAfterLanding <= 0f) emergencyLamp.Kill();
+            else emergencyLamp.Fail(lampAfterLanding);
+        }
         onLanded?.Invoke();
     }
 

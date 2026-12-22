@@ -247,6 +247,57 @@ public class PlayModeFlowTests
         Assert.IsFalse(Object.FindFirstObjectByType<OpeningSequence>().enabled, "no wake-up after the run has saved");
     }
 
+    static IEnumerator Wait(float seconds)
+    {
+        float until = Time.time + seconds;
+        while (Time.time < until) yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator FuseRaisesCorruptionALittleAndTheSaveKeepsIt()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Level_Demo");
+        var cm = CorruptionManager.Instance;
+        cm.SetValue(15f);
+        GameState.Instance.TakeFuse();
+        Object.FindFirstObjectByType<FuseBox>().Interact(null);
+        yield return Wait(10f);
+        Assert.AreEqual(25f, cm.value, 0.01f, "the fuse adds 10");
+        Assert.Less(cm.corruptionVolume.weight, 0.2f, "the look is still mild at 25");
+        Assert.AreEqual(25f, SaveSystem.Read("auto").corruption, 0.01f, "the checkpoint after the fuse remembers the raise");
+    }
+
+    [UnityTest]
+    public IEnumerator RecordsCabinetsOpenAndCloseAndR14HoldsTheForm()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Level_Demo");
+        var parts = GameObject.Find("Record cabinets").GetComponentsInChildren<Door>();
+        Assert.Greater(parts.Length, 60, "drawers and doors");
+        foreach (var d in parts)
+        {
+            d.animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;     // no camera is looking in a test
+            var c = d.GetComponent<Collider>().bounds.center;
+            Assert.IsTrue(Physics.Raycast(c + d.transform.parent.forward, -d.transform.parent.forward, out var hit, 1.5f, ~0, QueryTriggerInteraction.Ignore));
+            Assert.AreEqual(d, hit.collider.GetComponentInParent<Door>(), d.transform.parent.name + "/" + d.name + " can be reached");
+        }
+        var shut = parts.Select(d => (d.transform.localPosition, d.transform.localRotation)).ToArray();
+        foreach (var d in parts) d.Interact(null);
+        yield return Wait(1.5f);
+        for (int i = 0; i < parts.Length; i++)
+            Assert.IsTrue(Vector3.Distance(shut[i].localPosition, parts[i].transform.localPosition) > 0.3f || Quaternion.Angle(shut[i].localRotation, parts[i].transform.localRotation) > 90f, parts[i].name + " opened");
+        foreach (var d in parts) if (d.name != "Drawer_3") d.Interact(null);
+        yield return Wait(1.5f);
+        for (int i = 0; i < parts.Length; i++)
+            if (parts[i].name != "Drawer_3") Assert.IsTrue(Vector3.Distance(shut[i].localPosition, parts[i].transform.localPosition) < 0.01f && Quaternion.Angle(shut[i].localRotation, parts[i].transform.localRotation) < 1f, parts[i].name + " closed");
+        var form = GameObject.Find("Doc_R14").GetComponent<Collider>().bounds.center;
+        var eye = new Vector3(15f, 1.65f, -42.1f);
+        Physics.SyncTransforms();
+        Assert.IsTrue(Physics.Raycast(eye, form - eye, out var h, 2f, ~0, QueryTriggerInteraction.Ignore));
+        Assert.AreEqual("Doc_R14", h.collider.name, "the consent form can be read from the open R-14 drawer");
+    }
+
     [UnityTest]
     public IEnumerator QuicksaveHasItsOwnSlot()
     {
