@@ -61268,6 +61268,11 @@ Transform:
   - {fileID: 903919877}
   m_Father: {fileID: 2091371679}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &1311471323 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 2950773268753919491, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
+  m_PrefabInstance: {fileID: 1968887588}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1312057113
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61442,11 +61447,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2786014266057401087, guid: 38335afdb4b066e4a986167931a21764, type: 3}
   m_PrefabInstance: {fileID: 1314358713}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &1320808848 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 23597550464531401, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
-  m_PrefabInstance: {fileID: 1968887588}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1324223335
 PrefabInstance:
@@ -97307,7 +97307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightController
   beam: {fileID: 1968887590}
-  view: {fileID: 1320808848}
+  view: {fileID: 1311471323}
   startCharge: 70
   drainPerSecond: 0.4
   batteryRestore: 50

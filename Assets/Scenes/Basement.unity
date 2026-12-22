@@ -62141,6 +62141,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4, y: 0.5, z: 4}
   m_Center: {x: -3, y: -0.25, z: 18}
+--- !u!95 &1425428982 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 2950773268753919491, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
+  m_PrefabInstance: {fileID: 1576706646}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1432299765
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -71941,7 +71946,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightController
   beam: {fileID: 1576706648}
-  view: {fileID: 2068990429}
+  view: {fileID: 1425428982}
   startCharge: 70
   drainPerSecond: 0.4
   batteryRestore: 50
@@ -86465,11 +86470,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 6, y: 0.5, z: 4}
   m_Center: {x: 6, y: 3.25, z: 10}
---- !u!95 &2068990429 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 23597550464531401, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
-  m_PrefabInstance: {fileID: 1576706646}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2069817469
 PrefabInstance:
   m_ObjectHideFlags: 0

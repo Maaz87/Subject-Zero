@@ -19898,7 +19898,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightController
   beam: {fileID: 978948486}
-  view: {fileID: 2068990429}
+  view: {fileID: 1631660782}
   startCharge: 70
   drainPerSecond: 0.4
   batteryRestore: 50
@@ -48764,6 +48764,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1627049307}
   m_Mesh: {fileID: 4300000, guid: decdca0e4089e644ea8cbc8c3f3406d3, type: 2}
+--- !u!95 &1631660782 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 2950773268753919491, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
+  m_PrefabInstance: {fileID: 978948484}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1633720057
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -56977,11 +56982,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2138134941830799419, guid: c65b1a843031f7c42b75e6b39d513ee8, type: 3}
   m_PrefabInstance: {fileID: 2064595405}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &2068990429 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 23597550464531401, guid: 97b862f83b6c29f458a998af41acc327, type: 3}
-  m_PrefabInstance: {fileID: 978948484}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &2069703736
 GameObject:
