@@ -13067,7 +13067,7 @@ MonoBehaviour:
   spawnId: from_ward_records
   walkInTrigger: 0
   locked: 1
-  lockedPrompt: Locked
+  lockedPrompt: Locked. It needs a key.
   openPrompt: Go through
   onGo:
     m_PersistentCalls:
@@ -38937,6 +38937,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -49512,6 +49513,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -54120,6 +54122,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -61078,6 +61081,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -69284,6 +69288,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -70316,6 +70321,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -71172,6 +71178,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -90690,6 +90697,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -96294,6 +96302,7 @@ MonoBehaviour:
   openAngle: -90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 1
   oneWay: 0
   frontSide: {fileID: 0}

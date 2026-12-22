@@ -17,6 +17,8 @@ public class Door : MonoBehaviour, IInteractable, IPromptOptions
 
     [Header("State")]
     public bool locked;
+    [Tooltip("What the player sees on a locked door: say what opens it (\"Locked: needs the REC. key\").")]
+    public string lockedPrompt = "Locked";
     public bool startOpen;
     public bool oneWay;
     public Transform frontSide;             // optional; this object's own forward is used if empty
@@ -69,7 +71,7 @@ public class Door : MonoBehaviour, IInteractable, IPromptOptions
         get
         {
             if (OnWrongSide()) return "";            // the blank fire door on the Hub side shows nothing
-            if (locked) return "Locked";
+            if (locked) return string.IsNullOrEmpty(lockedPrompt) ? "Locked" : lockedPrompt;
             return isOpen ? "Close" : "Open";
         }
     }

@@ -32816,6 +32816,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 1
+  lockedPrompt: Locked. It needs its own key.
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}

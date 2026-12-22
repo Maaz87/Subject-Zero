@@ -26300,7 +26300,7 @@ MonoBehaviour:
   spawnId: from_hub
   walkInTrigger: 0
   locked: 1
-  lockedPrompt: Locked
+  lockedPrompt: Dead. No power reaches this lock.
   openPrompt: Into the Treatment wing
   onGo:
     m_PersistentCalls:
@@ -27429,6 +27429,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 1
+  lockedPrompt: Locked. It needs a key.
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -77914,6 +77915,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 1
+  lockedPrompt: Locked. The lock is dead.
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -91076,7 +91078,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShutterGate
   locked: 1
-  lockedPrompt: Chained shut
+  lockedPrompt: Chained shut. The chain's lock is dead.
   openPrompt: Raise the shutter
   sceneName: Ward
   anchor: {x: 0, y: 0, z: -34.95}
@@ -111486,7 +111488,7 @@ MonoBehaviour:
   spawnId: from_records
   walkInTrigger: 0
   locked: 1
-  lockedPrompt: Locked
+  lockedPrompt: Locked. None of your keys fit.
   openPrompt: Go through
   onGo:
     m_PersistentCalls:
@@ -113058,6 +113060,7 @@ MonoBehaviour:
   openAngle: -90
   turnSpeed: 150
   locked: 1
+  lockedPrompt: Jammed shut
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}

@@ -32,6 +32,9 @@ public class HoldAction : MonoBehaviour, IInteractable, IPromptOptions
     public bool AlwaysShowWord => true;
 
     public void Unlock() { locked = false; }
+    public bool IsAvailable => !locked && !done;
+    /// <summary>Choose this action straight away (the ending choice popup).</summary>
+    public void Complete() { if (locked || done) return; done = true; onComplete?.Invoke(); }
     public void Lock() { locked = true; held = 0f; }
 
     public void Interact(Interactor who)

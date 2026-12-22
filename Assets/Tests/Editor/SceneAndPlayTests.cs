@@ -395,7 +395,7 @@ public class PlayModeFlowTests
         var gate = Object.FindFirstObjectByType<ShutterGate>();
         Assert.IsNotNull(gate, "the Ward shutter has its gate");
         Assert.IsTrue(gate.locked, "chained at first");
-        Assert.AreEqual("Chained shut", gate.Prompt);
+        StringAssert.StartsWith("Chained shut", gate.Prompt);
         GameState.Instance.TakeFuse();
         Object.FindFirstObjectByType<FuseBox>().Interact(null);                 // the power comes back...
         yield return Wait(10f);
@@ -477,5 +477,40 @@ public class PlayModeFlowTests
         Assert.IsFalse(Physics.CheckCapsule(foot + Vector3.up * 0.32f, foot + Vector3.up * 1.48f, 0.3f, ~0, QueryTriggerInteraction.Ignore), "there is room to stand in front of the letter");
         var eye = foot + Vector3.up * 1.6f;
         Assert.IsTrue(Physics.Raycast(eye, (c - eye).normalized, out var h, 2f, ~0, QueryTriggerInteraction.Ignore) && h.collider == col, "E reaches the letter from there");
+    }
+
+    [UnityTest]
+    public IEnumerator TheOtherKneelsOnTheFloorAndIsSolid()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Procedure");
+        var other = Object.FindFirstObjectByType<OtherAI>(FindObjectsInactive.Include);
+        other.gameObject.SetActive(true); other.enabled = false;
+        var nav = other.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (nav) nav.enabled = false;
+        var an = other.transform.Find("Body/Model").GetComponent<Animator>(); an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        yield return Wait(1.5f);
+        float floorY = other.transform.position.y, lowest = 99f;
+        foreach (var r in other.GetComponentsInChildren<SkinnedMeshRenderer>()) { var m = new Mesh(); r.BakeMesh(m); foreach (var v in m.vertices) lowest = Mathf.Min(lowest, r.transform.TransformPoint(v).y); }
+        Assert.That(lowest - floorY, Is.InRange(-0.05f, 0.08f), "kneeling on the floor, not sunk into it");
+        var cap = other.GetComponent<CapsuleCollider>();
+        Assert.IsNotNull(cap); Assert.IsTrue(cap.enabled && !cap.isTrigger, "the player cannot walk through The Other");
+    }
+
+    [UnityTest]
+    public IEnumerator EndingChoicesShowAPopupWhenTheyUnlock()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Procedure");
+        var ec = Object.FindFirstObjectByType<EndingController>(FindObjectsInactive.Include);
+        Assert.IsNotNull(ec.GetComponent<EndingChoicePopup>(), "the popup sits next to the endings");
+        yield return null;
+        Assert.IsNull(GameObject.Find("Ending choice"), "nothing before the confrontation ends");
+        foreach (var c in ec.choices) c.Unlock();
+        for (int i = 0; i < 3; i++) yield return null;
+        var canvas = GameObject.Find("Ending choice");
+        Assert.IsNotNull(canvas, "the choice popup opens");
+        var labels = canvas.GetComponentsInChildren<TMPro.TMP_Text>().Select(t => t.text).ToList();
+        foreach (var c in ec.choices) CollectionAssert.Contains(labels, c.label, "it lists " + c.label);
+        Assert.AreEqual(CursorLockMode.None, Cursor.lockState, "the mouse is free to click");
     }
 }

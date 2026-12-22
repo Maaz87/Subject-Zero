@@ -20821,6 +20821,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -38112,6 +38113,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 1
+  lockedPrompt: Locked. Not yet.
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -48478,6 +48480,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}

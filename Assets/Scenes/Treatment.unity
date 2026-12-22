@@ -7843,6 +7843,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -14173,6 +14174,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -17444,6 +17446,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -42122,7 +42125,7 @@ MonoBehaviour:
   spawnId: from_treatment
   walkInTrigger: 0
   locked: 1
-  lockedPrompt: Locked
+  lockedPrompt: Locked. It opens from somewhere else.
   openPrompt: Go through
   onGo:
     m_PersistentCalls:

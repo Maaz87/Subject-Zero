@@ -8726,6 +8726,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -17136,6 +17137,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 1
+  lockedPrompt: Locked. The lock is dead.
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -28641,6 +28643,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -47873,6 +47876,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 0
+  lockedPrompt: Locked
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
@@ -63524,6 +63528,7 @@ MonoBehaviour:
   openAngle: 90
   turnSpeed: 150
   locked: 1
+  lockedPrompt: Welded shut
   startOpen: 0
   oneWay: 0
   frontSide: {fileID: 0}
