@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1303139269710936792}
   - component: {fileID: 1267987988378875798}
   - component: {fileID: 4976514095215390451}
+  - component: {fileID: 6821051638732819954}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: Untagged
@@ -45,8 +46,8 @@ Camera:
   m_GameObject: {fileID: 2133258445057966696}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.008, g: 0.009, b: 0.012, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -118,7 +119,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -169,6 +170,28 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   teachCount: 2
+--- !u!95 &6821051638732819954
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2133258445057966696}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 46723cc6f2ee8524e96ebff0daaa8a25, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2748425701465876872
 GameObject:
   m_ObjectHideFlags: 0
@@ -329,9 +352,23 @@ MonoBehaviour:
   decayPerSecond: 0.5
   startDelay: 2.5
   emergencyLamp: {fileID: 0}
+  lampAfterLanding: 0.4
   creakSound: {fileID: 0}
   snapSound: {fileID: 0}
   thudSound: {fileID: 0}
+  onStruggle:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onLanded:
+    m_PersistentCalls:
+      m_Calls: []
+  onFreedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  releaseTimeline: {fileID: 0}
   skipWithBackspace: 1
 --- !u!1 &3464262660170054538
 GameObject:

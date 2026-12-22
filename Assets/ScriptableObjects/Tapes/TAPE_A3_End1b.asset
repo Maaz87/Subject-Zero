@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3_End1b
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-End1b
+  tapeTitle: End1b
+  audioClip: {fileID: 8300000, guid: 305f4d68d8d12b84981bbbf066087f53, type: 3}
+  cues:
+  - startTime: 0.3
+    duration: 1.56
+    speaker: Callum
+    line: Tommy.
+  - startTime: 2.46
+    duration: 1.52
+    speaker: Callum
+    line: I'm here.
+  addToJournal: 0

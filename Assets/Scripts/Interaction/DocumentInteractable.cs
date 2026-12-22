@@ -8,6 +8,8 @@ public class DocumentInteractable : MonoBehaviour, IInteractable, IPromptOptions
 {
     public DocumentData documentData;
     public string customPrompt = "Read";
+    [Tooltip("Fires every time this document is read (scene things: unlock a drawer, set a StoryFlag...).")]
+    public UnityEngine.Events.UnityEvent onRead;
 
     public string Prompt => string.IsNullOrEmpty(customPrompt) ? "Read" : customPrompt;
     public string ActionType => "read";
@@ -24,6 +26,7 @@ public class DocumentInteractable : MonoBehaviour, IInteractable, IPromptOptions
         if (ReaderPanel.Instance != null)
         {
             ReaderPanel.Instance.Show(documentData);
+            onRead?.Invoke();
         }
         else
         {

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3-06_CCTV
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-6
+  tapeTitle: "PROC. RM \u2014 CAM 2"
+  audioClip: {fileID: 8300000, guid: cc2d07b10f2f83a45abfdf620e0d2f74, type: 3}
+  cues:
+  - startTime: 0.6
+    duration: 5.91
+    speaker: Vance
+    line: Callum. Stay still. I need you to stay still.
+  - startTime: 6.51
+    duration: 0.87
+    speaker: Callum
+    line: No.
+  - startTime: 7.38
+    duration: 2.89
+    speaker: Vance
+    line: "It will hurt, but it will be over in \u2014"
+  - startTime: 10.27
+    duration: 2.08
+    speaker: Callum
+    line: I don't want it back.
+  - startTime: 12.34
+    duration: 2.27
+    speaker: Vance
+    line: "Callum, don't touch the \u2014"
+  addToJournal: 0

@@ -1002,10 +1002,10 @@ public static class SubjectZeroSettings
     const string GfxKey = "SZ_Gfx", DiffKey = "SZ_Difficulty", SubKey = "SZ_Subtitles",
                  MasterKey = "SZ_Master", MusicKey = "SZ_Music";
 
-    /// <summary>0 = Low, 1 = Medium, 2 = High (spread across your Quality levels).</summary>
+    /// <summary>0 = Low, 1 = Medium, 2 = High: the Quality levels named in QualityNames. High is the default.</summary>
     public static int Graphics
     {
-        get { return PlayerPrefs.GetInt(GfxKey, 1); }
+        get { return PlayerPrefs.GetInt(GfxKey, 2); }
         set { PlayerPrefs.SetInt(GfxKey, Mathf.Clamp(value, 0, 2)); ApplyGraphics(); }
     }
 
@@ -1036,18 +1036,70 @@ public static class SubjectZeroSettings
         set { PlayerPrefs.SetInt(MusicKey, Mathf.Clamp(value, 0, 100)); }
     }
 
+    // ---- added with the options screen (gameplay, controls, video)
+    static int I(string k, int d) => PlayerPrefs.GetInt(k, d);
+
+    /// <summary>Mouse sensitivity 1-100 (35 = the original 0.15 degrees per pixel).</summary>
+    public static int Sensitivity { get => I("SZ_Sens", 35); set => PlayerPrefs.SetInt("SZ_Sens", Mathf.Clamp(value, 1, 100)); }
+    public static float LookDegreesPerPixel => Mathf.Lerp(0.03f, 0.40f, (Sensitivity - 1) / 99f);
+    public static bool InvertY { get => I("SZ_InvertY", 0) == 1; set => PlayerPrefs.SetInt("SZ_InvertY", value ? 1 : 0); }
+    /// <summary>Vertical field of view, 60-100 degrees.</summary>
+    public static int FieldOfView { get => I("SZ_Fov", 75); set => PlayerPrefs.SetInt("SZ_Fov", Mathf.Clamp(value, 60, 100)); }
+    /// <summary>0-100, 50 = unchanged. Applied as post exposure by SZRuntime.</summary>
+    public static int Brightness { get => I("SZ_Bright", 50); set => PlayerPrefs.SetInt("SZ_Bright", Mathf.Clamp(value, 0, 100)); }
+    public static float ExposureOffset => (Brightness - 50) / 50f * 1.2f;
+    /// <summary>0 = fullscreen window, 1 = windowed.</summary>
+    public static int DisplayMode { get => I("SZ_Display", 0); set { PlayerPrefs.SetInt("SZ_Display", Mathf.Clamp(value, 0, 1)); ApplyDisplay(); } }
+    /// <summary>Index into Screen.resolutions (-1 = the desktop resolution).</summary>
+    public static int ResolutionIndex { get => I("SZ_Res", -1); set { PlayerPrefs.SetInt("SZ_Res", value); ApplyDisplay(); } }
+    public static bool VSync { get => I("SZ_VSync", 1) == 1; set { PlayerPrefs.SetInt("SZ_VSync", value ? 1 : 0); QualitySettings.vSyncCount = value ? 1 : 0; } }
+    /// <summary>0 small, 1 medium, 2 large.</summary>
+    public static int SubtitleSize { get => I("SZ_SubSize", 1); set => PlayerPrefs.SetInt("SZ_SubSize", Mathf.Clamp(value, 0, 2)); }
+    public static float SubtitleScale => new[] { 0.85f, 1f, 1.3f }[SubtitleSize];
+    public static bool Hints { get => I("SZ_Hints", 1) == 1; set => PlayerPrefs.SetInt("SZ_Hints", value ? 1 : 0); }
+    public static bool Crosshair { get => I("SZ_Cross", 1) == 1; set => PlayerPrefs.SetInt("SZ_Cross", value ? 1 : 0); }
+    public static bool ObjectiveOnHud { get => I("SZ_ObjHud", 1) == 1; set => PlayerPrefs.SetInt("SZ_ObjHud", value ? 1 : 0); }
+
+    public static void ApplyDisplay()
+    {
+        if (Application.isEditor) return;
+        var mode = DisplayMode == 0 ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        var list = Screen.resolutions;
+        int ri = ResolutionIndex;
+        if (ri >= 0 && ri < list.Length) Screen.SetResolution(list[ri].width, list[ri].height, mode);
+        else Screen.fullScreenMode = mode;
+    }
+
+    public static void ResetAll()
+    {
+        foreach (var k in new[] { "SZ_Gfx", "SZ_Difficulty", "SZ_Subtitles", "SZ_Master", "SZ_Music", "SZ_Sens", "SZ_InvertY", "SZ_Fov",
+                                  "SZ_Bright", "SZ_Display", "SZ_Res", "SZ_VSync", "SZ_SubSize", "SZ_Hints", "SZ_Cross", "SZ_ObjHud" })
+            PlayerPrefs.DeleteKey(k);
+        ApplyAll();
+    }
+
+    /// <summary>Quality level names for Low, Medium and High (Project Settings > Quality).</summary>
+    public static readonly string[] QualityNames = { "Mobile", "Medium", "PC" };
+
+    /// <summary>The Quality level index a preset uses (-1 if that level is missing).</summary>
+    public static int QualityIndexFor(int preset)
+    {
+        return System.Array.IndexOf(QualitySettings.names, QualityNames[Mathf.Clamp(preset, 0, 2)]);
+    }
+
     public static void ApplyGraphics()
     {
-        if (!PlayerPrefs.HasKey(GfxKey)) return;       // keep project default until the player chooses
-        int count = QualitySettings.names.Length;
-        if (count <= 0) return;
-        QualitySettings.SetQualityLevel(Mathf.RoundToInt(Graphics * (count - 1) / 2f), true);
+        int level = QualityIndexFor(Graphics);
+        if (level < 0) return;                          // keep the project default if the level is missing
+        if (QualitySettings.GetQualityLevel() != level) QualitySettings.SetQualityLevel(level, true);
     }
 
     public static void ApplyAll()
     {
         ApplyGraphics();
         AudioListener.volume = Master / 100f;
+        QualitySettings.vSyncCount = VSync ? 1 : 0;
+        ApplyDisplay();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

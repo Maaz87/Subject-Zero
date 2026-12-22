@@ -1,66 +1,29 @@
 using UnityEngine;
 
+/// <summary>
+/// Put this on an enemy or a pickup and tick the difficulties it appears on.
+/// If the current difficulty is not ticked, the object switches itself off the first time it wakes up.
+/// Design rule: Easy = The Other only, Normal = the Warden and The Other, Hard = all four enemies.
+/// Example: on the Warden untick "On Easy". On a spare battery untick "On Hard".
+/// It also works on objects that start switched off (like the Warden before the fuse):
+/// the check happens when they are first switched on.
+/// </summary>
 public class DifficultyGate : MonoBehaviour
 {
-    public enum DifficultyLevel { Easy, Normal, Nightmare }
+    public bool onEasy = true;
+    public bool onNormal = true;
+    public bool onHard = true;
 
-    public static DifficultyGate Instance { get; private set; }
-
-    [Header("Difficulty Settings")]
-    public DifficultyLevel currentDifficulty = DifficultyLevel.Normal;
-
-    [Header("Optional Object Gating")]
-    [Tooltip("If checked, this GameObject is only active on Nightmare difficulty.")]
-    public bool enableOnlyOnNightmare = false;
-
-    private void Awake()
+    void Awake()
     {
-        if (Instance == null)
-            Instance = this;
-        // Use the difficulty chosen in Settings (0 Easy, 1 Normal, 2 Hard = Nightmare).
-        currentDifficulty = (DifficultyLevel)Mathf.Clamp(SubjectZeroSettings.Difficulty, 0, 2);
+        if (!IsAllowed()) gameObject.SetActive(false);
     }
 
-    private void Start()
+    public bool IsAllowed()
     {
-        if (enableOnlyOnNightmare && currentDifficulty != DifficultyLevel.Nightmare)
-        {
-            gameObject.SetActive(false);
-            return;
-        }
-
-        ApplyMultipliers();
+        DifficultyLevel level = Difficulty.Current;
+        if (level == DifficultyLevel.Easy) return onEasy;
+        if (level == DifficultyLevel.Hard) return onHard;
+        return onNormal;
     }
-
-    public void SetDifficulty(int index)
-    {
-        currentDifficulty = (DifficultyLevel)Mathf.Clamp(index, 0, 2);
-        ApplyMultipliers();
-    }
-
-    public float GetWardenSpeedMultiplier() =>
-        currentDifficulty == DifficultyLevel.Easy ? 0.8f :
-        currentDifficulty == DifficultyLevel.Nightmare ? 1.25f : 1.0f;
-
-    public float GetWardenSightMultiplier() =>
-        currentDifficulty == DifficultyLevel.Easy ? 0.75f :
-        currentDifficulty == DifficultyLevel.Nightmare ? 1.3f : 1.0f;
-
-    public float GetCorruptionRateMultiplier() =>
-        currentDifficulty == DifficultyLevel.Easy ? 0.7f :
-        currentDifficulty == DifficultyLevel.Nightmare ? 1.4f : 1.0f;
-
-        public void ApplyMultipliers()
-    {
-        var warden = FindFirstObjectByType<WardenAI>();
-        if (warden == null) return;
-
-        float speedMult = GetWardenSpeedMultiplier();
-        warden.patrolSpeed *= speedMult;
-
-        var agent = warden.GetComponent<UnityEngine.AI.NavMeshAgent>();
-        if (agent != null)
-            agent.speed *= speedMult;
-    }
-
 }

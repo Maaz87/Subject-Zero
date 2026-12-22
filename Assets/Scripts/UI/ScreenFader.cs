@@ -30,6 +30,8 @@ public class ScreenFader : MonoBehaviour
         Instance = this;
         alpha = startAlpha;
         target = alpha;
+        // the FadeImage is saved transparent so the other Canvases can be edited in the Scene view
+        if (fadeImage != null) fadeImage.color = new Color(0f, 0f, 0f, alpha);
     }
 
     void Start()

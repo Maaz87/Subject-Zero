@@ -52,6 +52,14 @@ public class LightFlicker : MonoBehaviour
         baseIntensity = intensity;
     }
 
+    /// <summary>The lamp nearly dies: much dimmer, wobbling hard and dropping out often, but never dark for long.</summary>
+    public void Fail(float brightness)
+    {
+        baseIntensity *= brightness;
+        amount = 0.7f;
+        dropoutChance = 0.9f;
+    }
+
     /// <summary>Turns this lamp off permanently.</summary>
     public void Kill()
     {

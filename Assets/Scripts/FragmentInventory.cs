@@ -56,6 +56,7 @@ public class FragmentInventory : MonoBehaviour
     void Update()
     {
         noticeTimer -= Time.deltaTime;
+        if (GameMenu.Instance != null) return;     // the journal handles Tab now
         var kb = Keyboard.current;
         if (kb == null) return;
 

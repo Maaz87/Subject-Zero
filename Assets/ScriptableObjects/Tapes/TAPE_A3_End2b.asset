@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3_End2b
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-End2b
+  tapeTitle: End2b
+  audioClip: {fileID: 8300000, guid: c0b3a03337430cc42b3ca8e022125b71, type: 3}
+  cues:
+  - startTime: 0.3
+    duration: 1.55
+    speaker: Callum
+    line: It's quiet.
+  addToJournal: 0

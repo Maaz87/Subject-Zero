@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aae525817d0bdf4c93579ba55560ec3, type: 3}
+  m_Name: TAPE_A3_Beat4b
+  m_EditorClassIdentifier: Assembly-CSharp::TapeData
+  id: A3-Beat4b
+  tapeTitle: Beat4b
+  audioClip: {fileID: 8300000, guid: 21d1663eaf2ce89458e424e9a0749d5c, type: 3}
+  cues:
+  - startTime: 0.3
+    duration: 5.54
+    speaker: The Other
+    line: He's in here too. Not just the second.
+  - startTime: 5.84
+    duration: 6.1
+    speaker: The Other
+    line: The porch. The way he looked for you in every room.
+  addToJournal: 0

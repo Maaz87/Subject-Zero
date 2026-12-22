@@ -1,0 +1,67 @@
+{
+    "maps": [
+        {
+            "scene": "Level_Demo",
+            "minX": -15.0,
+            "minZ": -49.0,
+            "maxX": 21.0,
+            "maxZ": 18.0,
+            "width": 360,
+            "height": 670
+        },
+        {
+            "scene": "Ward",
+            "minX": -13.0,
+            "minZ": -1.0,
+            "maxX": 13.0,
+            "maxZ": 31.0,
+            "width": 260,
+            "height": 320
+        },
+        {
+            "scene": "Staff",
+            "minX": -9.0,
+            "minZ": -1.0,
+            "maxX": 9.0,
+            "maxZ": 21.0,
+            "width": 180,
+            "height": 220
+        },
+        {
+            "scene": "Doctor",
+            "minX": -5.0,
+            "minZ": -1.0,
+            "maxX": 7.0,
+            "maxZ": 19.0,
+            "width": 120,
+            "height": 200
+        },
+        {
+            "scene": "Basement",
+            "minX": -6.0,
+            "minZ": -2.0,
+            "maxX": 18.0,
+            "maxZ": 31.0,
+            "width": 240,
+            "height": 330
+        },
+        {
+            "scene": "Treatment",
+            "minX": -6.0,
+            "minZ": -1.0,
+            "maxX": 10.0,
+            "maxZ": 25.0,
+            "width": 160,
+            "height": 260
+        },
+        {
+            "scene": "Procedure",
+            "minX": -12.0,
+            "minZ": -22.0,
+            "maxX": 12.0,
+            "maxZ": 21.0,
+            "width": 240,
+            "height": 430
+        }
+    ]
+}

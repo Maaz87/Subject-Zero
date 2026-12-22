@@ -61,10 +61,14 @@ public class SubjectZeroMainMenu : MonoBehaviour
         }
     }
 
+    /// <summary>Set by the ending: the menu opens on the credits once.</summary>
+    public static bool OpenCreditsNext;
+
     void Start()
     {
         RefreshContinue();
         StartCoroutine(Intro());
+        if (OpenCreditsNext && creditsPanel != null) { OpenCreditsNext = false; OpenPanel(creditsPanel); }
     }
 
     /// <summary>Like real games: Continue only works once a checkpoint (or pause-menu save) exists.</summary>

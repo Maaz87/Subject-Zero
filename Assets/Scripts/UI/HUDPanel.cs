@@ -53,6 +53,11 @@ public class HUDPanel : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        // the texts hold sample words so the Canvas can be seen and edited in the Scene view; clear them for play
+        if (noticeText != null) noticeText.text = "";
+        if (promptText != null) promptText.text = "";
+        if (messageText != null) messageText.text = "";
+        if (holdPrompt != null) holdPrompt.SetActive(false);   // shown in the editor, hidden until the wake-up asks for it
     }
 
     void Update()
@@ -63,7 +68,7 @@ public class HUDPanel : MonoBehaviour
 
         // Crosshair and prompt: only while the player can interact (hidden in menus and readers)
         bool canInteract = interactor != null && interactor.isActiveAndEnabled;
-        if (crosshair != null) crosshair.enabled = canInteract;
+        if (crosshair != null) crosshair.enabled = canInteract && (SubjectZeroSettings.Crosshair || interactor.Current != null);
         if (promptText != null) promptText.text = canInteract ? interactor.PromptText : "";
 
         // Battery bar

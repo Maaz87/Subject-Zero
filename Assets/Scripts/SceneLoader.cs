@@ -64,6 +64,9 @@ public class SceneLoader : MonoBehaviour
 
         SaveSystem.ApplyPlayer(carried != null ? carried : SaveSystem.TakePending());
 
+        // autosave on arriving in a new wing (not when this load came from a save)
+        if (player != null && !useExact) { yield return null; SaveSystem.Save("arrive_" + sceneName); }
+
         if (fader != null) fader.FadeTo(0f, fadeSeconds);
         loading = false;
     }

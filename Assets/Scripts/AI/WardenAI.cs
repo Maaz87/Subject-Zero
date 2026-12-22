@@ -36,6 +36,8 @@ public class WardenAI : MonoBehaviour
     public float catchRange = 1.2f;
     public float searchSeconds = 6f;
     public float waitAtWaypoint = 1.5f;
+    [Tooltip("If he saw you less than this many seconds before you hid, he comes to check the locker.")]
+    public float lockerCheckWindow = 3f;
 
     [Header("Events (hook voice lines, sounds, lights here in the Inspector)")]
     public UnityEvent onBeamNoticed;         // starts investigating your flashlight beam
@@ -44,21 +46,21 @@ public class WardenAI : MonoBehaviour
     public UnityEvent onGaveUp;              // goes back to patrol after searching
     public UnityEvent onCaught;              // catches you
 
-    enum State { Patrol, Investigate, Hunt, Search, Caught }
+    enum State { Patrol, Investigate, Hunt, Search, CheckLocker, Caught }
     State state;
     NavMeshAgent agent;
     int wp;
     float timer;
     float lostTimer;
     Vector3 lastSeen;
+    float lastSawTime = -100f;          // Time.time when he last had the player in sight
+    HidingSpot spotToCheck;             // the locker he saw the player climb into
 
     static readonly int SpeedId = Animator.StringToHash("Speed");
     static readonly int ChasingId = Animator.StringToHash("IsChasing");
     static readonly int InvestigatingId = Animator.StringToHash("IsInvestigating");
     static readonly int AttackId = Animator.StringToHash("Attack");
     readonly HashSet<int> animParams = new HashSet<int>();
-
-    public static bool IsPlayerHidden { get; set; }
 
     void Awake()
     {
@@ -69,19 +71,27 @@ public class WardenAI : MonoBehaviour
             foreach (var p in animator.parameters)
                 animParams.Add(p.nameHash);
         }
+
+        // Difficulty: faster and sharper-eyed on Hard, slower on Easy (the story never changes)
+        float speed = Difficulty.WardenSpeedMultiplier;
+        patrolSpeed *= speed;
+        investigateSpeed *= speed;
+        huntSpeed *= speed;
+        float sight = Difficulty.WardenSightMultiplier;
+        seeBeamRange *= sight;
+        faceRange *= sight;
     }
 
     void OnEnable()
     {
         EnterPatrol(0);
-        IsPlayerHidden = false;
     }
 
     Vector3 Eye => transform.position + Vector3.up * 1.6f;
 
     bool HasLineOfSight()
     {
-        if (IsPlayerHidden) return false;
+        if (PlayerState.IsHidden) return false;
         Vector3 target = player.position + Vector3.up * 1.4f;
         Vector3 d = target - Eye;
         if (Physics.Raycast(Eye, d.normalized, out RaycastHit hit, d.magnitude, sightMask, QueryTriggerInteraction.Ignore))
@@ -120,7 +130,7 @@ public class WardenAI : MonoBehaviour
         if (state == State.Caught) return;
 
         // Catching the player
-        if (state == State.Hunt && Vector3.Distance(transform.position, player.position) < catchRange)
+        if (state == State.Hunt && !PlayerState.IsHidden && Vector3.Distance(transform.position, player.position) < catchRange)
         {
             StartCoroutine(Caught());
             return;
@@ -145,9 +155,17 @@ public class WardenAI : MonoBehaviour
                 break;
 
             case State.Hunt:
+                // He saw you climb into a locker: he comes to check it (the soft fail)
+                if (PlayerState.IsHidden && PlayerState.CurrentSpot != null &&
+                    PlayerState.HideTime - lastSawTime < lockerCheckWindow)
+                {
+                    EnterCheckLocker(PlayerState.CurrentSpot);
+                    break;
+                }
                 if (HasLineOfSight() && Vector3.Distance(transform.position, player.position) < 25f)
                 {
                     lostTimer = 0f;
+                    lastSawTime = Time.time;
                     lastSeen = player.position;
                     agent.SetDestination(player.position);
                 }
@@ -155,6 +173,15 @@ public class WardenAI : MonoBehaviour
                 {
                     lostTimer += Time.deltaTime;
                     if (lostTimer > 3f) EnterSearch();
+                }
+                break;
+
+            case State.CheckLocker:
+                if (!PlayerState.IsHidden) { EnterHunt(); break; }   // you came out before he got there
+                if (Vector3.Distance(transform.position, spotToCheck.HidePosition) < catchRange + 0.8f)
+                {
+                    spotToCheck.Exit();
+                    StartCoroutine(Caught());
                 }
                 break;
 
@@ -215,8 +242,17 @@ public class WardenAI : MonoBehaviour
     {
         if (state != State.Hunt) onSpotted?.Invoke();
         state = State.Hunt;
+        lastSawTime = Time.time;
         agent.speed = huntSpeed;
         lostTimer = 0f;
+    }
+
+    void EnterCheckLocker(HidingSpot spot)
+    {
+        state = State.CheckLocker;
+        spotToCheck = spot;
+        agent.speed = investigateSpeed;
+        agent.SetDestination(spot.HidePosition);
     }
 
     void EnterSearch()
@@ -244,6 +280,7 @@ public class WardenAI : MonoBehaviour
     {
         state = State.Caught;
         agent.isStopped = true;
+        PlayerState.ClearHiding();
         onCaught?.Invoke();
 
         // Turn toward player and trigger Attack animation
@@ -270,11 +307,7 @@ public class WardenAI : MonoBehaviour
         }
 
         // Reload from last checkpoint if saved; otherwise restart the scene cleanly
-        if (SaveSystem.Exists())
-        {
-            SaveSystem.Continue();
-        }
-         else
+        if (!SaveSystem.ReloadLast())
         {
             SaveSystem.NewGame();
             string currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;

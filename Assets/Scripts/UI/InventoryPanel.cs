@@ -60,6 +60,8 @@ public class InventoryPanel : MonoBehaviour
 
     void Update()
     {
+        // the journal (GameMenu) replaces this screen and its toasts
+        if (GameMenu.Instance != null) { if (isOpen) Close(); if (root != null && root.activeSelf) root.SetActive(false); if (toastText != null) toastText.text = ""; return; }
         RefreshRefs();
         CheckForNewItems();
 
@@ -96,6 +98,7 @@ public class InventoryPanel : MonoBehaviour
 
     public void Open()
     {
+        if (GameMenu.Instance != null) { GameMenu.Instance.Open(GameMenu.Tab.Inventory); return; }
         isOpen = true;
         openedFrame = Time.frameCount;
         if (root != null) root.SetActive(true);
