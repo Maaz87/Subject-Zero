@@ -17,60 +17,60 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: e52802fd0c41c664fa381d9c3cc899c6, type: 3}
   cues:
   - startTime: 0.6
-    duration: 1.96
+    duration: 1.3
     speaker: Vance
     line: Fifteenth of November.
-  - startTime: 2.56
-    duration: 2.03
+  - startTime: 2.15
+    duration: 1.34
     speaker: Vance
     line: I am going to reverse it.
-  - startTime: 4.59
-    duration: 4.55
+  - startTime: 3.74
+    duration: 2.97
     speaker: Vance
     line: "Callum first \u2014 he's the only one I can still reach."
-  - startTime: 9.13
-    duration: 2.46
+  - startTime: 6.96
+    duration: 1.46
     speaker: Vance
     line: The Zeros are not recovering.
-  - startTime: 11.6
-    duration: 6.97
+  - startTime: 8.67
+    duration: 5.13
     speaker: Vance
     line: In the ledger I wrote "transferred," because the Board reads the ledger
       and I couldn't write the other word.
-  - startTime: 18.57
-    duration: 2.24
+  - startTime: 14.05
+    duration: 1.37
     speaker: Vance
     line: I called them setbacks.
-  - startTime: 20.81
-    duration: 3.27
+  - startTime: 15.67
+    duration: 2.43
     speaker: Vance
     line: But the Residues don't behave like symptoms.
-  - startTime: 24.08
-    duration: 1.9
+  - startTime: 18.35
+    duration: 1.2
     speaker: Vance
     line: They ask for things.
-  - startTime: 25.98
-    duration: 1.82
+  - startTime: 19.8
+    duration: 1.24
     speaker: Vance
     line: They remember names.
-  - startTime: 27.8
-    duration: 4.1
+  - startTime: 21.29
+    duration: 2.91
     speaker: Vance
     line: I think I've spent seven years listening to the wrong half.
-  - startTime: 31.9
-    duration: 2.27
+  - startTime: 24.45
+    duration: 1.46
     speaker: Vance
     line: He asked me three times.
-  - startTime: 34.17
-    duration: 2.36
+  - startTime: 26.16
+    duration: 1.54
     speaker: Vance
     line: The same answer every time.
-  - startTime: 36.53
-    duration: 2.75
+  - startTime: 27.95
+    duration: 1.56
     speaker: Vance
     line: I mistook that for clarity.
-  - startTime: 39.47
-    duration: 4.79
+  - startTime: 29.76
+    duration: 2.49
     speaker: Vance
     line: "Callum? Callum \u2014 don't touch that. Please \u2014"
   addToJournal: 1

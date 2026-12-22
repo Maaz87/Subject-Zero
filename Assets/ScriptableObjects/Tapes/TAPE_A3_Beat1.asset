@@ -17,15 +17,15 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: e2ad627b8bcf55b40946fa6ad884a5b5, type: 3}
   cues:
   - startTime: 0.3
-    duration: 3.93
+    duration: 1.97
     speaker: The Other
     line: You came all the way down here.
-  - startTime: 6.23
-    duration: 5.6
+  - startTime: 3.87
+    duration: 2.6
     speaker: The Other
     line: You don't remember me. That's all right.
-  - startTime: 12.82
-    duration: 3.52
+  - startTime: 7.46
+    duration: 2.24
     speaker: The Other
     line: I remember enough for both of us.
   addToJournal: 0

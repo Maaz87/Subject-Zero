@@ -17,23 +17,23 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: ea7d93d15a054c84fbb1d27cd4e127ff, type: 3}
   cues:
   - startTime: 0.3
-    duration: 4.54
+    duration: 2.75
     speaker: The Other
     line: You've told yourself a story all night.
-  - startTime: 4.84
-    duration: 6.14
+  - startTime: 3.3
+    duration: 3.39
     speaker: The Other
     line: They took something from me. They did this to me.
-  - startTime: 12.97
-    duration: 6.19
+  - startTime: 8.29
+    duration: 3.21
     speaker: The Other
     line: Nobody took it. You held out your hands.
-  - startTime: 20.17
-    duration: 8.56
+  - startTime: 12.51
+    duration: 5.79
     speaker: The Other
     line: Three times he asked you. The same answer. I heard you.
-  - startTime: 28.92
-    duration: 6.24
+  - startTime: 18.55
+    duration: 4.34
     speaker: The Other
     line: He was kind to you. It would be easier if he wasn't.
   addToJournal: 0

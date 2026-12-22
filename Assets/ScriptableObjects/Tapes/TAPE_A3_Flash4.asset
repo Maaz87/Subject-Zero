@@ -17,7 +17,7 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 0ad26ea2eb6a1944f9abca61cfc61425, type: 3}
   cues:
   - startTime: 1.8
-    duration: 7.12
+    duration: 3.22
     speaker: Callum
     line: I'm here. I'm still here. I'm not going anywhere.
   addToJournal: 0

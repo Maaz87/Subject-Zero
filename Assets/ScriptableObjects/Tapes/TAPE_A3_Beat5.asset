@@ -17,19 +17,19 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: b30d7745200f1c64981c68d9cd20857b, type: 3}
   cues:
   - startTime: 0.3
-    duration: 5.46
+    duration: 3.24
     speaker: The Other
     line: I tried to hate you. It won't hold.
-  - startTime: 5.76
-    duration: 3.69
+  - startTime: 3.79
+    duration: 2.3
     speaker: The Other
     line: I'm not asking you to forgive it.
-  - startTime: 9.45
-    duration: 5.14
+  - startTime: 6.34
+    duration: 3.09
     speaker: The Other
     line: I'm asking you to stop leaving me alone with it.
-  - startTime: 16.59
-    duration: 2.39
+  - startTime: 11.03
+    duration: 1.06
     speaker: The Other
     line: Take it back.
   addToJournal: 0

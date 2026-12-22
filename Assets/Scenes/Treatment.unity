@@ -858,7 +858,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SecondCue
   eventId: c12_tape
-  delay: 31
+  delay: 18.8
 --- !u!4 &69202635
 Transform:
   m_ObjectHideFlags: 0

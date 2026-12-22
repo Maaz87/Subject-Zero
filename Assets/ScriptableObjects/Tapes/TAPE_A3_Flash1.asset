@@ -17,15 +17,15 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: c322073125521b34dab13457646fe4d6, type: 3}
   cues:
   - startTime: 1.1
-    duration: 2.27
+    duration: 1.35
     speaker: Tommy
     line: It's just a house, Cal.
-  - startTime: 3.37
-    duration: 1.79
+  - startTime: 2.7
+    duration: 1.24
     speaker: Callum
     line: It's Dad's house.
-  - startTime: 5.16
-    duration: 3.19
+  - startTime: 4.19
+    duration: 2.16
     speaker: Tommy
     line: Dad's gone. You can't keep everything.
   addToJournal: 0

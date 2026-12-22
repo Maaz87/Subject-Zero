@@ -17,11 +17,11 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 305f4d68d8d12b84981bbbf066087f53, type: 3}
   cues:
   - startTime: 0.3
-    duration: 1.56
+    duration: 0.62
     speaker: Callum
     line: Tommy.
-  - startTime: 2.46
-    duration: 1.52
+  - startTime: 1.52
+    duration: 0.79
     speaker: Callum
     line: I'm here.
   addToJournal: 0

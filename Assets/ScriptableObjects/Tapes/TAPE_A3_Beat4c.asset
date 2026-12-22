@@ -17,15 +17,15 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 06fa9a8c315b12c409c31428db67aa2d, type: 3}
   cues:
   - startTime: 0.3
-    duration: 5.81
+    duration: 3.0
     speaker: The Other
     line: You gave him away. Everything he was.
-  - startTime: 7.11
-    duration: 3.96
+  - startTime: 4.3
+    duration: 2.25
     speaker: The Other
     line: You gave it away with the rest.
-  - startTime: 13.07
-    duration: 6.05
+  - startTime: 8.15
+    duration: 3.54
     speaker: The Other
     line: Forgetting wasn't mercy. It was the second time.
   addToJournal: 0

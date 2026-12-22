@@ -17,7 +17,7 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 7acd0729172ae5548bcffdca13404ccc, type: 3}
   cues:
   - startTime: 0.3
-    duration: 4.02
+    duration: 1.7
     speaker: The Other
     line: Don't. He's in here.
   addToJournal: 0

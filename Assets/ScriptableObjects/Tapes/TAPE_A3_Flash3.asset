@@ -17,15 +17,15 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 917fbeea06fb9e041aa277cab742eada, type: 3}
   cues:
   - startTime: 2.8
-    duration: 1.45
+    duration: 0.57
     speaker: Tommy
     line: Cal?
-  - startTime: 9.95
-    duration: 2.97
+  - startTime: 4.97
+    duration: 1.8
     speaker: The Other
     line: This is the second.
-  - startTime: 13.12
-    duration: 3.48
+  - startTime: 7.02
+    duration: 1.02
     speaker: Callum
     line: Tommy. Get up.
   addToJournal: 0

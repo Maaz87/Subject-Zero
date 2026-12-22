@@ -17,11 +17,11 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 11ec14ccb9e2c1d408b0e8e5dc24bce7, type: 3}
   cues:
   - startTime: 0.3
-    duration: 5.42
+    duration: 2.43
     speaker: The Other
     line: Go on. Tell them about the building.
-  - startTime: 6.32
-    duration: 2.13
+  - startTime: 3.33
+    duration: 1.11
     speaker: The Other
     line: I'll be here.
   addToJournal: 0

@@ -17,11 +17,11 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 622ca49e79d70f74c81d52d7925281b1, type: 3}
   cues:
   - startTime: 0.3
-    duration: 4.2
+    duration: 1.36
     speaker: The Other
     line: Tommy. Get up.
-  - startTime: 6.1
-    duration: 4.32
+  - startTime: 3.26
+    duration: 1.98
     speaker: The Other
     line: Get up. Please get up.
   addToJournal: 0

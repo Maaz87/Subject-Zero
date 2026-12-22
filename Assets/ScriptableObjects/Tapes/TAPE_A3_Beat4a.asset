@@ -17,11 +17,11 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: d73fd5a78409bed4aa1957d53d6f75a0, type: 3}
   cues:
   - startTime: 0.3
-    duration: 6.43
+    duration: 4.17
     speaker: The Other
     line: You walked out of that kitchen. I'm the one who stayed.
-  - startTime: 6.73
-    duration: 3.92
+  - startTime: 4.72
+    duration: 2.8
     speaker: The Other
     line: Ask yourself which of us is Callum.
   addToJournal: 0

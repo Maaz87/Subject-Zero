@@ -17,11 +17,11 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: 21d1663eaf2ce89458e424e9a0749d5c, type: 3}
   cues:
   - startTime: 0.3
-    duration: 5.54
+    duration: 3.21
     speaker: The Other
     line: He's in here too. Not just the second.
-  - startTime: 5.84
-    duration: 6.1
+  - startTime: 3.76
+    duration: 4.08
     speaker: The Other
     line: The porch. The way he looked for you in every room.
   addToJournal: 0

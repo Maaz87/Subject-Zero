@@ -17,15 +17,15 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: cc7b34989a6f8a941b8f9d9cadbdd84b, type: 3}
   cues:
   - startTime: 2.6
-    duration: 3.12
+    duration: 1.45
     speaker: Tommy
     line: Cal, look! Look, I caught it!
-  - startTime: 5.72
-    duration: 0.97
+  - startTime: 4.3
+    duration: 0.99
     speaker: Callum
     line: Don't drop it.
-  - startTime: 6.69
-    duration: 2.04
+  - startTime: 5.54
+    duration: 1.29
     speaker: Tommy
     line: I'm not gonna drop it.
   addToJournal: 0

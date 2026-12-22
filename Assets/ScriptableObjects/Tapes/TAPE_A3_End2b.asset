@@ -17,7 +17,7 @@ MonoBehaviour:
   audioClip: {fileID: 8300000, guid: c0b3a03337430cc42b3ca8e022125b71, type: 3}
   cues:
   - startTime: 0.3
-    duration: 1.55
+    duration: 0.82
     speaker: Callum
     line: It's quiet.
   addToJournal: 0
