@@ -51,6 +51,13 @@ public class PlayerLook : MonoBehaviour
         cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 
+    /// <summary>Up/down look angle, carried across a no-fade scene change so the view does not jump.</summary>
+    public float Pitch
+    {
+        get => pitch;
+        set { pitch = Mathf.Clamp(value, -maxPitch, maxPitch); if (cameraRoot != null) cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f); }
+    }
+
 
     static void SetCursorLocked(bool locked)
     {

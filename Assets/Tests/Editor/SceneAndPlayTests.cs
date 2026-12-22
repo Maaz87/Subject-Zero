@@ -338,4 +338,90 @@ public class PlayModeFlowTests
         Assert.AreEqual("STAFF WING", name);
         Assert.Greater(card.GetComponent<CanvasGroup>().alpha, 0.5f, "the card is showing");
     }
+
+    // ---- phase 9: batteries can be picked up, the Ward C shutter is raised and walked under with no fade ----
+
+    static void SkipWakeUp()
+    {
+        var os = Object.FindFirstObjectByType<OpeningSequence>();
+        if (os != null)
+        {
+            var a = os.GetComponent<Animator>(); if (a != null) a.enabled = false;
+            os.transform.localPosition = Vector3.zero; os.transform.localRotation = Quaternion.identity; os.enabled = false;
+        }
+        var look = Object.FindFirstObjectByType<PlayerLook>(); if (look != null) look.lookEnabled = true;
+        var move = Object.FindFirstObjectByType<PlayerMove>(); if (move != null) move.moveEnabled = true;
+        var it = Object.FindFirstObjectByType<Interactor>(); if (it != null) it.enabled = true;
+        var warden = GameObject.Find("Warden"); if (warden != null) warden.SetActive(false);   // no catch in the middle of a test
+    }
+
+    static void Place(Vector3 pos, float yaw, float pitch)
+    {
+        var p = Object.FindFirstObjectByType<PlayerMove>(); var cc = p.GetComponent<CharacterController>();
+        cc.enabled = false; p.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f)); cc.enabled = true;
+        Object.FindFirstObjectByType<PlayerLook>().Pitch = pitch;
+        Physics.SyncTransforms();
+    }
+
+    [UnityTest]
+    public IEnumerator LookingAtABatteryOffersItAndETakesIt()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Level_Demo");
+        SkipWakeUp();
+        var bat = Object.FindObjectsByType<BatteryPickup>(FindObjectsSortMode.None).First(b => b.name.Contains("records-hall"));
+        var fl = Object.FindFirstObjectByType<FlashlightController>(); fl.Restore(true, 0.5f, 0);
+        var b0 = bat.transform.position;
+        Place(new Vector3(b0.x, 0f, b0.z + 1.0f), 180f, 0f);
+        yield return null;
+        var it = Object.FindFirstObjectByType<Interactor>();
+        var eye = it.cam.transform.position; var d = b0 - eye;
+        Object.FindFirstObjectByType<PlayerLook>().Pitch = Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;   // look straight at it
+        for (int i = 0; i < 3; i++) yield return null;
+        var hits = Physics.RaycastAll(it.cam.transform.position, it.cam.transform.forward, it.reach, it.hitMask, QueryTriggerInteraction.Collide).OrderBy(h => h.distance);
+        string seen = string.Join(", ", hits.Select(h => h.collider.name + (h.collider.isTrigger ? "(trigger)" : "") + "@" + h.distance.ToString("F2")));
+        Assert.IsInstanceOf<BatteryPickup>(it.Current, "the battery in the Records corridor shows its prompt; eye " + eye.ToString("F2") + " battery " + b0.ToString("F2") + " ray hits: " + seen);
+        it.Current.Interact(it);
+        Assert.AreEqual(1, fl.Batteries, "E takes it");
+        Assert.IsFalse(bat.gameObject.activeSelf, "and it is gone from the floor");
+    }
+
+    [UnityTest]
+    public IEnumerator WardShutterRaisesAndWalkingUnderItEntersWardWithoutAFade()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("Level_Demo");
+        SkipWakeUp();
+        var gate = Object.FindFirstObjectByType<ShutterGate>();
+        Assert.IsNotNull(gate, "the Ward shutter has its gate");
+        Assert.IsTrue(gate.locked, "chained at first");
+        Assert.AreEqual("Chained shut", gate.Prompt);
+        GameState.Instance.TakeFuse();
+        Object.FindFirstObjectByType<FuseBox>().Interact(null);                 // the power comes back...
+        yield return Wait(10f);
+        Assert.IsFalse(gate.locked, "...and that unlocks the shutter");
+        Assert.AreEqual("Raise the shutter", gate.Prompt);
+        gate.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        gate.Interact(null);
+        yield return Wait(2.8f);
+        Assert.IsFalse(gate.GetComponent<MeshCollider>().enabled, "the panel no longer blocks the way");
+        Assert.IsTrue(gate.transform.Find("Ward crossing").GetComponent<BoxCollider>().enabled, "the crossing is live");
+        // walk under it
+        Place(new Vector3(0.2f, 0f, -34.0f), 180f, 5f);
+        var cc = Object.FindFirstObjectByType<PlayerMove>().GetComponent<CharacterController>();
+        float until = Time.time + 4f;
+        while (SceneManager.GetActiveScene().name != "Ward" && Time.time < until) { if (cc != null && cc.enabled) cc.Move(Vector3.back * 1.6f * Time.deltaTime + Vector3.down * 0.05f); yield return null; }
+        until = Time.time + 25f;
+        while (SceneManager.GetActiveScene().name != "Ward" && Time.time < until) yield return null;
+        Assert.AreEqual("Ward", SceneManager.GetActiveScene().name, "walking under the shutter goes on into Ward C");
+        for (int i = 0; i < 4; i++) yield return null;
+        var p = Object.FindFirstObjectByType<PlayerMove>().transform;
+        Assert.That(p.position.z, Is.InRange(0.55f, 1.6f), "arrives just inside the Ward shutter");
+        Assert.That(Mathf.Abs(p.position.x), Is.LessThan(0.6f));
+        Assert.That(Mathf.Abs(Mathf.DeltaAngle(p.eulerAngles.y, 0f)), Is.LessThan(10f), "still facing forward");
+        Assert.Less(ScreenFader.Instance.fadeImage.color.a, 0.05f, "no fade to black");
+        var inside = GameObject.Find("Props/Ward shutter (inside)").GetComponent<Animator>();
+        inside.cullingMode = AnimatorCullingMode.AlwaysAnimate; yield return null;
+        Assert.IsTrue(inside.GetCurrentAnimatorStateInfo(0).IsName("Slam") || inside.GetNextAnimatorStateInfo(0).IsName("Slam"), "the inside shutter crashes down behind");
+    }
 }

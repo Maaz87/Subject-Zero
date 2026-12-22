@@ -26,6 +26,10 @@ public class Interactor : MonoBehaviour
 
     public IInteractable Current => current;
 
+    readonly RaycastHit[] hits = new RaycastHit[16];
+    static readonly System.Comparison<RaycastHit> HitOrderCmp = (a, b) => a.distance.CompareTo(b.distance);
+    static readonly System.Collections.Generic.IComparer<RaycastHit> HitOrder = Comparer<RaycastHit>.Create(HitOrderCmp);
+
     void Awake()
     {
         input = GetComponent<PlayerInputs>();
@@ -36,11 +40,18 @@ public class Interactor : MonoBehaviour
         current = null;
         options = null;
 
-        if (Physics.Raycast(cam.transform.position, cam.transform.forward, out RaycastHit hit,
-                            reach, hitMask, QueryTriggerInteraction.Ignore))
+        // Nearest solid surface wins, but a trigger that belongs to something usable (a battery pickup is only a
+        // trigger sphere) counts too. Plain trigger volumes and walk-in exits (empty prompt) are looked through.
+        int hitCount = Physics.RaycastNonAlloc(cam.transform.position, cam.transform.forward, hits, reach, hitMask, QueryTriggerInteraction.Collide);
+        System.Array.Sort(hits, 0, hitCount, HitOrder);
+        for (int i = 0; i < hitCount; i++)
         {
-            current = hit.collider.GetComponentInParent<IInteractable>();
-            options = hit.collider.GetComponentInParent<IPromptOptions>();
+            var col = hits[i].collider;
+            var it = col.GetComponentInParent<IInteractable>();
+            if (col.isTrigger && (it == null || string.IsNullOrEmpty(it.Prompt))) continue;
+            current = it;
+            options = it != null ? col.GetComponentInParent<IPromptOptions>() : null;
+            break;
         }
 
         if (current != null && input.InteractPressed)

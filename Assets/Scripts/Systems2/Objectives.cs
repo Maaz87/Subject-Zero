@@ -36,7 +36,7 @@ public static class Objectives
         O("rec_key", Prologue, "Find the REC. key", "Keys were kept on the board by reception.", w => w.hasRecKey, "REC_Key", "Prop_KeyBoard"),
         O("fuse", Prologue, "Find a fuse", "The Records room is open now. Search it.", w => w.hasFuse, "Fuse"),
         O("power", Prologue, "Restore the power", "Put the fuse in the fuse box.", w => w.powerRestored, "Fuse box"),
-        O("ward", Prologue, "Get past the Ward C shutter", "The shutter in the Hub is open.", w => w.Has(WorldState.Visited("Ward")), "Ward shutter"),
+        O("ward", Prologue, "Get past the Ward C shutter", "The power is back. Raise the shutter at the far end of the Hub.", w => w.Has(WorldState.Visited("Ward")), "Ward shutter"),
         O("ward_out", Ch1, "Find a way out of Ward C", "The key cabinet in the nurses' station has a four-digit lock. The plate under it says DDMM.", w => w.Has("ward_keyring"), "Key cabinet"),
         O("staff", Ch1, "Open the staff door in Records", "Go back to the Hub through the Records corridor.", w => w.Has(WorldState.Visited("Staff")), "Exit_ToStaff (door)", "Exit_ToRecords (door)"),
         O("doctor", Ch2, "Find Dr. Vance's office", "The office is through the door at the end of the staff corridor.", w => w.Has(WorldState.Visited("Doctor")), "Exit_ToDoctor (door)"),
