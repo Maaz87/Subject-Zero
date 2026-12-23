@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &1298174712
+--- !u!1 &236875741
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,12 +127,12 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1298174718}
-  - component: {fileID: 1298174717}
-  - component: {fileID: 1298174716}
-  - component: {fileID: 1298174715}
-  - component: {fileID: 1298174714}
-  - component: {fileID: 1298174713}
+  - component: {fileID: 236875747}
+  - component: {fileID: 236875746}
+  - component: {fileID: 236875745}
+  - component: {fileID: 236875744}
+  - component: {fileID: 236875743}
+  - component: {fileID: 236875742}
   m_Layer: 0
   m_Name: Tape camera
   m_TagString: MainCamera
@@ -140,13 +140,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1298174713
+--- !u!114 &236875742
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1298174712}
+  m_GameObject: {fileID: 236875741}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a0edeff29cd25f24f81fd58867969fe8, type: 3}
@@ -155,18 +155,18 @@ MonoBehaviour:
   nextScene: Level_Demo
   skipAfter: 0.6
   skipHint: '[Space]  Skip'
---- !u!328 &1298174714
+--- !u!328 &236875743
 VideoPlayer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1298174712}
+  m_GameObject: {fileID: 236875741}
   m_Enabled: 1
   m_VideoClip: {fileID: 32900000, guid: 72fb150890d217445969daa20c81e161, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
-  m_TargetCamera: {fileID: 1298174717}
+  m_TargetCamera: {fileID: 236875746}
   m_TargetTexture: {fileID: 0}
   m_TimeReference: 0
   m_TargetMaterialRenderer: {fileID: 0}
@@ -178,7 +178,7 @@ VideoPlayer:
   m_PlaybackSpeed: 1
   m_AudioOutputMode: 1
   m_TargetAudioSources:
-  - {fileID: 1298174715}
+  - {fileID: 236875744}
   m_DirectAudioVolumes:
   - 1
   m_Url: 
@@ -191,13 +191,13 @@ VideoPlayer:
   m_WaitForFirstFrame: 1
   m_FrameReadyEventEnabled: 0
   m_VideoShaders: []
---- !u!82 &1298174715
+--- !u!82 &236875744
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1298174712}
+  m_GameObject: {fileID: 236875741}
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
@@ -288,21 +288,21 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!81 &1298174716
+--- !u!81 &236875745
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1298174712}
+  m_GameObject: {fileID: 236875741}
   m_Enabled: 1
---- !u!20 &1298174717
+--- !u!20 &236875746
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1298174712}
+  m_GameObject: {fileID: 236875741}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -347,13 +347,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1298174718
+--- !u!4 &236875747
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1298174712}
+  m_GameObject: {fileID: 236875741}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -366,4 +366,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1298174718}
+  - {fileID: 236875747}

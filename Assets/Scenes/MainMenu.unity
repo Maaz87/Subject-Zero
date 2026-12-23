@@ -613,7 +613,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 220, y: 177}
+  m_AnchoredPosition: {x: 220, y: 232}
   m_SizeDelta: {x: 800, y: 250}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &465835005
@@ -750,7 +750,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 22, y: -37}
+  m_AnchoredPosition: {x: 22, y: -112}
   m_SizeDelta: {x: 800, y: 250}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &564810826
@@ -800,8 +800,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38
-  m_fontSizeBase: 38
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -912,69 +912,114 @@ MonoBehaviour:
       m_Calls: []
   m_text: '<size=150%>SUBJECT ZERO</size>
 
+
     <i>Some things were never meant to
-    be separated.</i>
+
+    be
+    separated.</i>
+
 
 
 
     A CSC495 team project
 
 
+
     <b>TEAM</b>
 
-    [DRAFT:
-    add the team members'' names and roles here]
+
+    Muhammad
+    Maaz
+
+
+    Nida Naz
+
+
+    Noor Ul Ain
+
 
 
     <b>STORY</b>
+
 
     The Narrative
     Bible and the Subject Zero story document
 
 
+
     <b>ENVIRONMENT AND PROP ART</b>
 
-    ALP
-    Assets
 
-    Dnk_Dev
+    Modelled
+    and textured in Blender for this project
 
-    Horror Assets
 
-    (used under each pack''s own licence)
+    ALP Assets, Dnk_Dev, Horror Assets
+
+    (used
+    under each pack''s own licence)
+
+
+
+    <b>CHARACTERS AND ANIMATION</b>
+
+
+    Mixamo
+    (Adobe)
+
 
 
     <b>VOICES</b>
 
-    Placeholder
-    text-to-speech voices,
 
-    to be replaced by recorded actors
+    Generated with ElevenLabs
+
 
 
     <b>SOUND</b>
 
-    Placeholder
-    sound effects made for this project
+
+    Sound
+    effects made for this project
+
+
+    Cupboard: Freesound 403539 (CC0)
+
+
+
+    <b>LOGO</b>
+
+
+    Created
+    with an AI image tool
+
 
 
     <b>BUILT WITH</b>
 
+
     Unity 6.3 LTS
+
 
     Universal
     Render Pipeline
 
+
     TextMesh Pro
 
 
-
-    Callum Reid. Patient 14.
-
+    Blender 5.3
 
 
-    Thank
-    you for playing.'
+
+
+    Callum Reid. Patient
+    14.
+
+
+
+
+    Thank you for playing.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1583,7 +1628,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1927909756}
   m_Father: {fileID: 1147153770}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
@@ -1598,7 +1644,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 999555882}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
@@ -3107,6 +3153,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1672998974}
+  m_CullTransparentMesh: 1
+--- !u!1 &1927909755
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1927909756}
+  - component: {fileID: 1927909758}
+  - component: {fileID: 1927909757}
+  m_Layer: 0
+  m_Name: Logo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1927909756
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1927909755}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 999555883}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -28, y: 72}
+  m_SizeDelta: {x: 880, y: 293.48}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1927909757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1927909755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 2477114814128969798, guid: f61e255f2d97a574ca4bf8560a8b673b, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1927909758
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1927909755}
   m_CullTransparentMesh: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
