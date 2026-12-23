@@ -621,6 +621,26 @@ public class PlayModeFlowTests
     }
 
     [UnityTest]
+    public IEnumerator NewGameShowsTheEvidenceTapeThenTheWakeUp()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return Load("MainMenu");
+        var mm = Object.FindFirstObjectByType<SubjectZeroMainMenu>();
+        Assert.AreEqual("IntroTape", mm.newGameScene, "New Game opens the evidence tape first");
+        yield return Load("IntroTape");
+        var tape = Object.FindFirstObjectByType<IntroTapePlayer>();
+        Assert.IsNotNull(tape, "the tape scene has its player");
+        var vp = tape.GetComponent<UnityEngine.Video.VideoPlayer>();
+        Assert.IsNotNull(vp.clip, "the tape is assigned");
+        Assert.Greater(vp.clip.length, 30.0, "the whole tape is there");
+        yield return Wait(1.0f);
+        tape.Skip();
+        float until = Time.realtimeSinceStartup + 10f;
+        while (SceneManager.GetActiveScene().name != "Level_Demo" && Time.realtimeSinceStartup < until) yield return null;
+        Assert.AreEqual("Level_Demo", SceneManager.GetActiveScene().name, "skipping the tape goes to the wake-up");
+    }
+
+    [UnityTest]
     public IEnumerator FlashlightOnlyWorksInHandAndHandsFree()
     {
         LogAssert.ignoreFailingMessages = true;

@@ -2109,7 +2109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d27ed1920d8594340b6a9c184a0c5b27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SubjectZeroMainMenu
-  newGameScene: Level_Demo
+  newGameScene: IntroTape
   settingsScene: SettingsMenu
   continuePrefsKey: SZ_LastScene
   requireSaveForContinue: 0

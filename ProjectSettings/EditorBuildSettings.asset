@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 0a670b0b24e606b4687ac5966c5a7aaf
   - enabled: 1
+    path: Assets/Scenes/IntroTape.unity
+    guid: 852c095cb134b7a4c9f91c52803bbbf1
+  - enabled: 1
     path: Assets/Scenes/SettingsMenu.unity
     guid: b4520073314402d408a771a3dbfed011
   - enabled: 1
