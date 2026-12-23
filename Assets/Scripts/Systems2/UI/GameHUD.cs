@@ -123,9 +123,20 @@ public class GameHUD : MonoBehaviour
 
     // ------------------------------------------------------------------ events
 
+    // Objectives are not announced on their own. One shows when the player asks (J), when they come near the thing
+    // it needs while it is still not done, or when they have been on it for StuckAfter seconds (then again every StuckAfter).
+    public const float StuckAfter = 120f, NearDistance = 4f, LineSeconds = 8f;
+    float lineUntil, lastStuckReveal = -999f, nearPoll; Transform player; int nearShownFor = -1, stuckFor = -1;
+
     void OnObjective(Objective o, bool completedPrevious)
     {
+        // a change is not announced; it is revealed later if the player needs it
+    }
+
+    void Reveal(Objective o, bool completedPrevious)
+    {
         if (o == null || banner == null) return;
+        lineUntil = GameSession.PlayTime + LineSeconds;
         var w = WorldState.Capture();
         bannerKicker.text = completedPrevious ? "OBJECTIVE COMPLETE  //  NEW OBJECTIVE" : "OBJECTIVE";
         bannerTitle.text = o.Title(w);
@@ -137,7 +148,7 @@ public class GameHUD : MonoBehaviour
     public void ShowObjective()
     {
         var t = ObjectiveTracker.Instance;
-        if (t != null && t.Current != null) OnObjective(t.Current, false);
+        if (t != null && t.Current != null) Reveal(t.Current, false);
     }
 
     void OnPicked(ItemDef item) => Toast(Items.Icon(item.icon), "PICKED UP", item.name);
@@ -161,7 +172,24 @@ public class GameHUD : MonoBehaviour
         // objective line (option), hidden while the banner shows the same thing
         var cur = ObjectiveTracker.Instance != null ? ObjectiveTracker.Instance.Current : null;
         var bcg = banner.GetComponent<CanvasGroup>();
-        objectiveLine.text = SubjectZeroSettings.ObjectiveOnHud && cur != null ? "<color=#00FFD2>//</color>  " + cur.Title(w) : "";
+        var tr = ObjectiveTracker.Instance;
+        if (cur != null && tr != null)
+        {
+            // stuck: nothing done for a while
+            if (stuckFor != tr.CurrentIndex) { stuckFor = tr.CurrentIndex; lastStuckReveal = GameSession.PlayTime; }
+            if (tr.SinceChange > StuckAfter && GameSession.PlayTime - lastStuckReveal > StuckAfter) { lastStuckReveal = GameSession.PlayTime; Reveal(cur, false); }
+            // near the thing the objective needs, still not done: once per objective
+            nearPoll -= Time.unscaledDeltaTime;
+            if (nearShownFor != tr.CurrentIndex && nearPoll <= 0f)
+            {
+                nearPoll = 0.5f;
+                if (player == null) { var pm = FindFirstObjectByType<PlayerMove>(); if (pm != null) player = pm.transform; }
+                var mk = ObjectiveTracker.MarkerInScene(); var pl = player;
+                if (mk != null && pl != null && Vector3.Distance(mk.position, pl.position) < NearDistance) { nearShownFor = tr.CurrentIndex; Reveal(cur, false); }
+            }
+        }
+        bool showLine = SubjectZeroSettings.ObjectiveOnHud && cur != null && GameSession.PlayTime < lineUntil;
+        objectiveLine.text = showLine ? "<color=#00FFD2>//</color>  " + cur.Title(w) : "";
         objectiveLine.alpha = bcg.alpha > 0.05f ? 0f : 1f;
 
         // input: J objective, wheel / 1-4 in-hand item

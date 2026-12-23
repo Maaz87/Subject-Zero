@@ -103,6 +103,7 @@ public class OpeningSequence : MonoBehaviour
                        || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Level_Demo";
         if (started)
         {
+            MarkFree();
             if (Scalpel) JumpToAfter();
             if (anim != null) anim.enabled = false;
             transform.localPosition = Vector3.zero;
@@ -179,18 +180,21 @@ public class OpeningSequence : MonoBehaviour
                 bool w = inputs.Move.y > 0.5f;              // W only: the tray is straight ahead
                 if (w && !wasForward) SwingPress(1);
                 wasForward = w;
-                anim.SetFloat("Swing", swing);
-                if (hangRig != null) hangRig.SetFloat("Swing", swing);
+                // damped, so the swing grows and dies away smoothly instead of stepping with each press
+                anim.SetFloat("Swing", swing, 0.35f, Time.deltaTime);
+                if (hangRig != null) hangRig.SetFloat("Swing", swing, 0.35f, Time.deltaTime);
                 if (swing >= 0.95f && !reaching) { reaching = true; armsAnimator.SetTrigger("Reach"); }
                 if (swing >= 0.95f || reaching) { HUD("[E]  Take the scalpel", 1f); if (inputs.InteractPressed) TakeScalpel(); }
                 else HUD("[W]  Swing towards the tray", swing);
                 break;
             case Wake.Grab:
+                SettleSwing();
                 cutReady -= Time.deltaTime;
                 if (cutReady <= 0f) { wake = Wake.Cut; anim.SetTrigger("Curl"); armsAnimator.SetTrigger("Cut"); strapAnimator.SetInteger("Stage", 1); if (hangRig != null) hangRig.SetTrigger("Curl"); }
                 HUD("", -1f);
                 break;
             case Wake.Cut:
+                SettleSwing();
                 strokeCooldown -= Time.deltaTime;
                 HUD("[Click]  Cut the strap", strokes / (float)strokesToCut);
                 bool click = inputs.ThrowPressed || (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame) || inputs.InteractPressed;
@@ -207,8 +211,7 @@ public class OpeningSequence : MonoBehaviour
         float gap = Time.time - lastSidePress;
         swing = Mathf.Clamp01(swing + (gap > 0.2f && gap < 1.4f ? swingPerPress : swingPerPress * 0.4f));
         lastSidePress = Time.time;
-        if (hasJolt && swing > 0.4f) anim.SetTrigger("Jolt");
-        onStruggle?.Invoke();
+        onStruggle?.Invoke();                         // no camera jolt per press: it made the swing look jerky
     }
 
     /// <summary>E at the top of the swing: the hand closes on the scalpel and the forceps fall.</summary>
@@ -216,7 +219,6 @@ public class OpeningSequence : MonoBehaviour
     {
         if (wake != Wake.Swing) return;
         wake = Wake.Grab; cutReady = 1.1f; swing = 0f;
-        anim.SetFloat("Swing", 0f);
         armsAnimator.SetTrigger("Grab");
         if (scalpelInHand != null) scalpelInHand.SetTrigger("Show");
         if (trayAnimator != null) trayAnimator.SetTrigger("Take");
@@ -243,6 +245,13 @@ public class OpeningSequence : MonoBehaviour
         }
     }
 
+    /// <summary>After the grab the swing dies away over about a second instead of stopping dead.</summary>
+    void SettleSwing()
+    {
+        anim.SetFloat("Swing", 0f, 0.45f, Time.deltaTime);
+        if (hangRig != null) hangRig.SetFloat("Swing", 0f, 0.45f, Time.deltaTime);
+    }
+
     void HideStrapView() { if (strapAnimator != null) strapAnimator.SetInteger("Stage", 0); }
 
     public bool WakeFinished => finished;
@@ -256,6 +265,13 @@ public class OpeningSequence : MonoBehaviour
         if (trayAnimator != null) trayAnimator.Play("Taken", 0, 1f);
         if (hangRig != null) hangRig.Play("Cut", 0, 1f);
         HUD("", -1f);
+    }
+
+    /// <summary>The first objective ("Free yourself") is done once the player stands on the floor.</summary>
+    static void MarkFree()
+    {
+        var gs = GameState.Instance;
+        if (gs != null && !gs.collected.Contains("woke_free")) gs.collected.Add("woke_free");
     }
 
     void HUD(string label, float p) { if (HUDPanel.Instance != null) HUDPanel.Instance.SetWake(label, p); }
@@ -276,6 +292,7 @@ public class OpeningSequence : MonoBehaviour
     public void OnFreed()
     {
         finished = true;
+        MarkFree();
         Lock(false);
         onFreedEvent?.Invoke();
     }

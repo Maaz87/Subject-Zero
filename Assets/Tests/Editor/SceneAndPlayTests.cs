@@ -580,6 +580,7 @@ public class PlayModeFlowTests
     public IEnumerator ScalpelWakeUpSwingGrabCutAndFall()
     {
         LogAssert.ignoreFailingMessages = true;
+        SaveSystem.NewGame();                       // earlier tests may have left story flags (woke_free) behind
         yield return Load("Level_Demo");
         var w = GameObject.Find("Warden"); if (w) w.SetActive(false);
         var os = Object.FindFirstObjectByType<OpeningSequence>();
@@ -606,8 +607,11 @@ public class PlayModeFlowTests
         os.TakeScalpel(); yield return Wait(0.8f);
         Assert.IsFalse(scalpelOnTray.activeInHierarchy, "the scalpel has left the tray");
         yield return Wait(1.2f);
-        for (int i = 0; i < os.strokesToCut; i++) { os.Stroke(); yield return Wait(0.4f); }
-        yield return Wait(2.5f);
+        var close = os.strapAnimator.transform.Find("Close");
+        Assert.IsTrue(close != null && close.gameObject.activeInHierarchy, "curled up, the hands hold the strap round the patient's own ankles");
+        Shot("wake_cut_start");
+        for (int i = 0; i < os.strokesToCut; i++) { os.Stroke(); yield return Wait(0.4f); if (i == 3) Shot("wake_cut_deep"); }
+        yield return Wait(4.0f);
         Assert.IsTrue(os.WakeFinished, "the strap snaps, the player falls and gets up free");
         Assert.IsFalse(os.armsAnimator.GetComponentInChildren<SkinnedMeshRenderer>(true).gameObject.activeInHierarchy, "the wake-up arms are gone afterwards");
         Assert.IsFalse(os.strapAnimator.GetComponentsInChildren<Renderer>().Any(r => r.enabled && r.gameObject.activeInHierarchy), "the cut strap is no longer stuck to the screen");

@@ -156,7 +156,11 @@ public class ObjectiveTests
 {
     static WorldState W(params string[] flags) { var w = new WorldState(); foreach (var f in flags) w.flags.Add(f); return w; }
 
-    [Test] public void FreshGameStartsWithFindALight() => Assert.AreEqual("light", Objectives.Current(W()).id);
+    [Test] public void FreshGameStartsWithFreeYourself()
+    {
+        var w = W(); Assert.AreEqual("free", Objectives.Current(w).id);
+        w.flags.Add("woke_free"); Assert.AreEqual("light", Objectives.Current(w).id);
+    }
 
     [Test]
     public void ObjectivesAdvanceInOrder()

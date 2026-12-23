@@ -78,7 +78,7 @@ public class OptionsScreen : MonoBehaviour
                 Segments(holder, "Subtitles", "Shown for all voices and tapes.", new[] { "ON", "OFF" }, SubjectZeroSettings.Subtitles ? 0 : 1, v => SubjectZeroSettings.Subtitles = v == 0);
                 Segments(holder, "Subtitle size", null, new[] { "SMALL", "MEDIUM", "LARGE" }, SubjectZeroSettings.SubtitleSize, v => SubjectZeroSettings.SubtitleSize = v);
                 Segments(holder, "Objective hints", "A hint appears in the journal after a few minutes stuck.", new[] { "ON", "OFF" }, SubjectZeroSettings.Hints ? 0 : 1, v => SubjectZeroSettings.Hints = v == 0);
-                Segments(holder, "Objective on screen", "The current goal, small, top left.", new[] { "ON", "OFF" }, SubjectZeroSettings.ObjectiveOnHud ? 0 : 1, v => SubjectZeroSettings.ObjectiveOnHud = v == 0);
+                Segments(holder, "Objective on screen", "The goal, top left, when you need it: press J, come near it, or stay stuck a while.", new[] { "ON", "OFF" }, SubjectZeroSettings.ObjectiveOnHud ? 0 : 1, v => SubjectZeroSettings.ObjectiveOnHud = v == 0);
                 Segments(holder, "Crosshair", "Off: only shown when you can use something.", new[] { "ON", "OFF" }, SubjectZeroSettings.Crosshair ? 0 : 1, v => SubjectZeroSettings.Crosshair = v == 0);
                 break;
             case 1:

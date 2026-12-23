@@ -32,6 +32,7 @@ public static class Objectives
 
     public static readonly List<Objective> All = new List<Objective>
     {
+        O("free", Prologue, "Free yourself", "You hang by the ankles. Swing to the tray in front of you and take what is on it.", w => w.Has("woke_free")),
         O("light", Prologue, "Find a light", "Something on the desks of the Hub might still work.", w => w.hasFlashlight, "FlashlightPickup"),
         O("rec_key", Prologue, "Find the REC. key", "Keys were kept on the board by reception.", w => w.hasRecKey, "REC_Key", "Prop_KeyBoard"),
         O("fuse", Prologue, "Find a fuse", "The Records room is open now. Search it.", w => w.hasFuse, "Fuse"),

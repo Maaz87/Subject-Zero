@@ -20,6 +20,9 @@ public class ObjectiveTracker : MonoBehaviour
     float poll;
     bool announceOnEnter;
 
+    /// <summary>Seconds of play since the current objective became current.</summary>
+    public float SinceChange => GameSession.PlayTime - since;
+
     public bool HintDue => GameSession.PlayTime - since > HintAfter && SubjectZeroSettings.Hints;
 
     void Awake() { Instance = this; SceneManager.sceneLoaded += (s, m) => { if (m == LoadSceneMode.Single) announceOnEnter = true; }; }
